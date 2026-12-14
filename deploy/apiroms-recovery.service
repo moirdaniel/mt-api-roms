@@ -1,0 +1,11 @@
+[Unit]
+Description=apiRoms metadata recovery
+[Service]
+Type=oneshot
+WorkingDirectory=/home/dmoir/apiroms-server
+ExecStart=/usr/bin/node scripts/recover-metadata.mjs
+MemoryMax=512M
+CPUQuota=40%
+Nice=10
+TimeoutStartSec=12h
+UMask=0077

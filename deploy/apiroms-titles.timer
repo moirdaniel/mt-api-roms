@@ -1,0 +1,8 @@
+[Unit]
+Description=Review platform display titles daily
+[Timer]
+OnBootSec=10min
+OnUnitInactiveSec=24h
+Unit=apiroms-titles.service
+[Install]
+WantedBy=timers.target

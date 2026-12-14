@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict';
+import {readFile,writeFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+const {chromium}=createRequire('C:/Repositorios/moir-drive-gateway/package.json')('playwright');
+const base=process.env.APIROMS_BASE_URL??'http://127.0.0.1:18861',key=(await readFile(new URL('../.local/api-device-key',import.meta.url),'utf8')).trim();
+assert.ok(['http://127.0.0.1:18861','http://100.84.14.87:18861'].includes(base));
+const response=await fetch(base+'/api/v1/catalog/access',{method:'POST',headers:{Authorization:'Bearer '+key,Origin:base,'Content-Type':'application/json'},body:'{}'});
+assert.equal(response.status,200);const {url}=await response.json();
+const browser=await chromium.launch({channel:'msedge',headless:true});
+try{
+ const context=await browser.newContext({viewport:{width:1440,height:1000}}),page=await context.newPage(),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(base+url);await page.locator('.console-card').first().waitFor({timeout:30000});
+ const cards=await page.locator('.console-card').count();assert.ok(cards>10);
+ await page.locator('#metadata-progress summary').click();assert.ok(await page.locator('#metadata-progress tbody tr').count()>=43);
+ await page.screenshot({path:'.local/metadata-progress-server.png'});await page.locator('#metadata-progress summary').click();
+ await page.locator('.hardware img').evaluateAll(async imgs=>{await Promise.all(imgs.map(async i=>{i.loading='eager';await i.decode();}));});
+ await page.screenshot({path:'.local/consoles-desktop.png',fullPage:true});
+ const platforms=await page.evaluate(()=>fetch('/api/v1/catalog/summary').then(r=>r.json()));
+ const segaSources=platforms.platforms.filter(p=>['genesis','megadrive','mega drive','sega genesis','sega mega drive'].includes(p.name.toLowerCase()));
+ assert.equal(cards,platforms.platforms.length-segaSources.length+1);
+ assert.equal(await page.locator('[data-platform="sega16"]').count(),1);
+ await page.locator('[data-platform="sega16"]').click();
+ const expectedSega=segaSources.reduce((n,p)=>n+p.count,0);
+ await page.waitForFunction(expected=>document.getElementById('count').textContent===Number(expected).toLocaleString('es-CL')+' archivos',expectedSega);
+ assert.equal(await page.locator('#title').textContent(),'Sega Mega Drive / Genesis');
+ await page.locator('#back').click();
+ for(const theme of ['retro','future','light','black']){
+  await page.locator('#theme').selectOption(theme);
+  assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
+  await page.screenshot({path:'.local/theme-'+theme+'.png',fullPage:true});
+ }
+ await page.reload();await page.locator('.console-card').first().waitFor();
+ assert.equal(await page.locator('#theme').inputValue(),'black');
+ for(const name of ['PS Vita','Virtual Boy','Nintendo Switch 2','Amstardcpc','Atari Linx','Comodore 64']){
+  const p=platforms.platforms.find(p=>p.name===name);assert.ok(p,name);
+  const img=page.locator(`[data-platform="${p.id}"] .hardware img`);assert.equal(await img.count(),1,name);
+  assert.equal(await img.evaluate(i=>i.complete&&i.naturalWidth>0),true,name);
+ }
+ const nes=platforms.platforms.find(p=>p.name==='Nintendo Entertainment System'||p.name==='NES')??platforms.platforms[0];
+ await page.locator(`[data-platform="${nes.id}"]`).click();await page.locator('.game-card').first().waitFor({timeout:30000});
+ assert.equal(await page.locator('#title').textContent(),nes.name);
+ assert.equal(await page.locator('#count').textContent(),Number(nes.count).toLocaleString('es-CL')+' archivos');
+ await page.screenshot({path:'.local/games-desktop.png',fullPage:true});
+ await page.locator('.game-card').first().click();await page.locator('#detail[open]').waitFor();
+ assert.ok((await page.locator('#detail-content').textContent()).includes('Tamaño exacto'));
+ assert.ok((await page.locator('#detail-content').textContent()).includes('Evidencia del idioma'));
+ await page.screenshot({path:'.local/game-detail-desktop.png'});
+ await page.setViewportSize({width:390,height:844});
+ assert.equal(await page.locator('#detail').evaluate(e=>e.scrollWidth<=e.clientWidth),true);
+ await page.screenshot({path:'.local/game-detail-mobile.png'});
+ await page.locator('#close').click();
+ await page.getByRole('button',{name:'Lista',exact:true}).click();assert.equal(await page.locator('#games.list-view').count(),1);
+ await page.screenshot({path:'.local/games-list-mobile.png',fullPage:true});
+ await page.locator('#search').fill('__no_game_matches_9876__');await page.waitForFunction(()=>document.getElementById('count').textContent==='0 archivos');
+ await page.locator('#catalog').click();
+ await page.waitForFunction(()=>document.getElementById('count').textContent==='12.594 archivos');
+ await page.getByRole('button',{name:'Cuadrícula',exact:true}).click();
+ await page.locator('.poster img').first().waitFor();
+ await page.locator('.poster img').evaluateAll(async imgs=>{await Promise.all(imgs.map(async i=>{i.loading='eager';await i.decode();}));});
+ await page.setViewportSize({width:1440,height:1000});
+ await page.screenshot({path:'.local/catalog-covers-desktop.png',fullPage:true});
+ await page.locator('.game-card').first().click();await page.locator('#detail[open]').waitFor();
+ await page.locator('.detail-art').evaluate(i=>i.decode());
+ await page.screenshot({path:'.local/catalog-cover-detail.png'});await page.locator('#close').click();
+ await page.locator('#back').click();await page.setViewportSize({width:390,height:844});
+ await page.screenshot({path:'.local/consoles-mobile.png',fullPage:true});
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ await page.locator('.hardware img').evaluateAll(async imgs=>{await Promise.all(imgs.map(async i=>{i.loading='eager';await i.decode();}));});
+ const images=await page.locator('.hardware img').evaluateAll(imgs=>imgs.map(i=>({src:i.getAttribute('src'),loaded:i.complete&&i.naturalWidth>0})));
+ assert.equal(images.length,cards);assert.ok(images.every(i=>i.loaded));assert.deepEqual(errors,[]);
+ assert.equal((await fetch(base+'/api/v1/catalog/summary')).status,401);
+ const report={at:new Date().toISOString(),platforms:cards,total:platforms.total,images:images.length,desktop:true,mobile:true,overflow:false,detail:true,search:true,errors};
+ await writeFile('.local/catalog-ui-test.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));
+}finally{await browser.close();}

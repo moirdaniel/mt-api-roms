@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {readFile,writeFile} from 'node:fs/promises';
+const root='/home/dmoir/apiroms-data',read=async path=>JSON.parse(await readFile(root+'/'+path,'utf8'));
+const before=await read('backups/metadata-before-description-improvement.json'),current=await read('catalog-media/metadata.json'),coverBefore=await read('backups/covers-before-description-improvement.json'),coverNow=await read('catalog-media/manifest.json');
+assert.deepEqual(coverNow.items,coverBefore.items);const byId=new Map(current.items.map(x=>[x.artifactId,x]));for(const old of before.items)assert.deepEqual(byId.get(old.artifactId),old);
+const names=['NES','SNES','GameCube','Wii'],rows=names.map(name=>{const old=before.progress.platforms.find(p=>p.name===name),now=current.progress.platforms.find(p=>p.name===name);return {name,before:old.descriptions,now:now.descriptions,added:now.descriptions-old.descriptions,covers:now.covers};});for(const row of rows)assert.ok(row.added>0,row.name+' has no new verified description');
+const headers={Authorization:'Bearer '+(await readFile(root+'/secrets/api-device-key','utf8')).trim()},base='http://100.84.14.87:18861';
+const summaryResponse=await fetch(base+'/api/v1/catalog/summary',{headers});assert.equal(summaryResponse.status,200);const summary=await summaryResponse.json();for(const row of rows)assert.ok(summary.platforms.find(p=>p.name===row.name).described>=row.now);
+const targetPlatforms=new Set(['Q172742','Q183259','Q182172','Q8079']),oldIds=new Set(before.items.map(x=>x.artifactId)),added=current.items.filter(x=>!oldIds.has(x.artifactId)&&targetPlatforms.has(x.platformId));
+for(const item of added){assert.equal(item.matchEvidence,'exact-base-title-and-platform');const response=await fetch(base+'/api/v1/catalog/'+item.artifactId,{headers});assert.equal(response.status,200);const actual=await response.json();assert.equal(actual.description,item.description);assert.equal(actual.descriptionSource.entityId,item.entityId);}
+const report={at:new Date().toISOString(),preservedCovers:coverNow.items.length,preservedDescriptions:before.items.length,newNintendoDescriptions:added.length,rows,apiVerified:true};await writeFile(root+'/logs/description-improvement-verification.json',JSON.stringify(report,null,2),{mode:0o600});console.log(JSON.stringify(report));

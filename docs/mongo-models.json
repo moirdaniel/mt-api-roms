@@ -1,0 +1,1566 @@
+{
+  "transferJobs": {
+    "schema": {
+      "bsonType": "object",
+      "additionalProperties": false,
+      "required": [
+        "_id",
+        "ownerId",
+        "createdAt",
+        "updatedAt",
+        "version",
+        "artifactId",
+        "idempotencyKey",
+        "state",
+        "bytesDone",
+        "totalBytes",
+        "sourceFingerprint",
+        "cancelRequested"
+      ],
+      "properties": {
+        "_id": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "ownerId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "createdAt": {
+          "bsonType": "date"
+        },
+        "updatedAt": {
+          "bsonType": "date"
+        },
+        "version": {
+          "bsonType": "int",
+          "minimum": 1
+        },
+        "artifactId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "idempotencyKey": {
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[A-Za-z0-9_-]{8,100}$",
+          "bsonType": "string"
+        },
+        "state": {
+          "enum": [
+            "queued",
+            "downloading",
+            "verifying",
+            "ready",
+            "failed",
+            "cancelled"
+          ],
+          "bsonType": "string"
+        },
+        "bytesDone": {
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "bsonType": [
+            "int",
+            "long",
+            "double"
+          ],
+          "multipleOf": 1
+        },
+        "totalBytes": {
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "bsonType": [
+            "int",
+            "long",
+            "double"
+          ],
+          "multipleOf": 1
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "bsonType": [
+            "string",
+            "null"
+          ]
+        },
+        "sourceFingerprint": {
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$",
+          "bsonType": "string"
+        },
+        "errorCode": {
+          "minLength": 1,
+          "maxLength": 80,
+          "bsonType": [
+            "string",
+            "null"
+          ]
+        },
+        "cancelRequested": {
+          "bsonType": "bool"
+        }
+      }
+    },
+    "unique": [
+      [
+        "idempotencyKey"
+      ]
+    ],
+    "references": {
+      "artifactId": "artifacts"
+    },
+    "writable": false
+  },
+  "downloadWorkers": {
+    "schema": {
+      "bsonType": "object",
+      "additionalProperties": false,
+      "required": [
+        "_id",
+        "ownerId",
+        "createdAt",
+        "updatedAt",
+        "version",
+        "leaseToken",
+        "expiresAt"
+      ],
+      "properties": {
+        "_id": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "ownerId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "createdAt": {
+          "bsonType": "date"
+        },
+        "updatedAt": {
+          "bsonType": "date"
+        },
+        "version": {
+          "bsonType": "int",
+          "minimum": 1
+        },
+        "leaseToken": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "expiresAt": {
+          "bsonType": "date"
+        }
+      }
+    },
+    "unique": [],
+    "references": {},
+    "writable": false
+  },
+  "transferRequests": {
+    "schema": {
+      "bsonType": "object",
+      "additionalProperties": false,
+      "required": [
+        "_id",
+        "ownerId",
+        "createdAt",
+        "updatedAt",
+        "version",
+        "artifactId",
+        "jobId",
+        "key"
+      ],
+      "properties": {
+        "_id": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "ownerId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "createdAt": {
+          "bsonType": "date"
+        },
+        "updatedAt": {
+          "bsonType": "date"
+        },
+        "version": {
+          "bsonType": "int",
+          "minimum": 1
+        },
+        "artifactId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "jobId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "key": {
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[A-Za-z0-9_-]{8,100}$",
+          "bsonType": "string"
+        }
+      }
+    },
+    "unique": [
+      [
+        "key"
+      ]
+    ],
+    "references": {
+      "artifactId": "artifacts",
+      "jobId": "transferJobs"
+    },
+    "writable": false
+  },
+  "platforms": {
+    "schema": {
+      "bsonType": "object",
+      "additionalProperties": false,
+      "required": [
+        "_id",
+        "ownerId",
+        "createdAt",
+        "updatedAt",
+        "version",
+        "slug",
+        "name",
+        "manufacturer",
+        "extensions",
+        "enabled"
+      ],
+      "properties": {
+        "_id": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "ownerId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "createdAt": {
+          "bsonType": "date"
+        },
+        "updatedAt": {
+          "bsonType": "date"
+        },
+        "version": {
+          "bsonType": "int",
+          "minimum": 1
+        },
+        "slug": {
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "bsonType": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "maxLength": 100,
+          "bsonType": "string"
+        },
+        "manufacturer": {
+          "minLength": 1,
+          "maxLength": 100,
+          "bsonType": "string"
+        },
+        "extensions": {
+          "items": {
+            "minLength": 1,
+            "maxLength": 16,
+            "pattern": "^[a-z0-9]+$",
+            "bsonType": "string"
+          },
+          "maxItems": 32,
+          "bsonType": "array"
+        },
+        "enabled": {
+          "bsonType": "bool"
+        },
+        "iconAssetId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "unique": [
+      [
+        "slug"
+      ]
+    ],
+    "references": {
+      "iconAssetId": "assets"
+    },
+    "writable": true
+  },
+  "games": {
+    "schema": {
+      "bsonType": "object",
+      "additionalProperties": false,
+      "required": [
+        "_id",
+        "ownerId",
+        "createdAt",
+        "updatedAt",
+        "version",
+        "title",
+        "published"
+      ],
+      "properties": {
+        "_id": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "ownerId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "createdAt": {
+          "bsonType": "date"
+        },
+        "updatedAt": {
+          "bsonType": "date"
+        },
+        "version": {
+          "bsonType": "int",
+          "minimum": 1
+        },
+        "title": {
+          "minLength": 1,
+          "maxLength": 256,
+          "bsonType": "string"
+        },
+        "originalTitle": {
+          "minLength": 1,
+          "maxLength": 256,
+          "bsonType": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "minLength": 1,
+          "maxLength": 8000,
+          "bsonType": [
+            "string",
+            "null"
+          ]
+        },
+        "genres": {
+          "items": {
+            "minLength": 1,
+            "maxLength": 64,
+            "bsonType": "string"
+          },
+          "maxItems": 32,
+          "bsonType": "array"
+        },
+        "published": {
+          "bsonType": "bool"
+        },
+        "coverAssetId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "unique": [],
+    "references": {
+      "coverAssetId": "assets"
+    },
+    "writable": true
+  },
+  "releases": {
+    "schema": {
+      "bsonType": "object",
+      "additionalProperties": false,
+      "required": [
+        "_id",
+        "ownerId",
+        "createdAt",
+        "updatedAt",
+        "version",
+        "gameId",
+        "platformId",
+        "edition",
+        "published"
+      ],
+      "properties": {
+        "_id": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "ownerId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "createdAt": {
+          "bsonType": "date"
+        },
+        "updatedAt": {
+          "bsonType": "date"
+        },
+        "version": {
+          "bsonType": "int",
+          "minimum": 1
+        },
+        "gameId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "platformId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "edition": {
+          "minLength": 1,
+          "maxLength": 100,
+          "bsonType": "string"
+        },
+        "publisher": {
+          "minLength": 1,
+          "maxLength": 160,
+          "bsonType": [
+            "string",
+            "null"
+          ]
+        },
+        "developer": {
+          "minLength": 1,
+          "maxLength": 160,
+          "bsonType": [
+            "string",
+            "null"
+          ]
+        },
+        "releaseDate": {
+          "minLength": 1,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "bsonType": [
+            "string",
+            "null"
+          ]
+        },
+        "published": {
+          "bsonType": "bool"
+        }
+      }
+    },
+    "unique": [],
+    "references": {
+      "gameId": "games",
+      "platformId": "platforms"
+    },
+    "writable": true
+  },
+  "variants": {
+    "schema": {
+      "bsonType": "object",
+      "additionalProperties": false,
+      "required": [
+        "_id",
+        "ownerId",
+        "createdAt",
+        "updatedAt",
+        "version",
+        "releaseId",
+        "label",
+        "kind",
+        "languageEvidence"
+      ],
+      "properties": {
+        "_id": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "ownerId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "createdAt": {
+          "bsonType": "date"
+        },
+        "updatedAt": {
+          "bsonType": "date"
+        },
+        "version": {
+          "bsonType": "int",
+          "minimum": 1
+        },
+        "releaseId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "label": {
+          "minLength": 1,
+          "maxLength": 256,
+          "bsonType": "string"
+        },
+        "kind": {
+          "enum": [
+            "unknown",
+            "original",
+            "translation",
+            "mod"
+          ],
+          "bsonType": "string"
+        },
+        "baseVariantId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": [
+            "string",
+            "null"
+          ]
+        },
+        "regions": {
+          "items": {
+            "minLength": 1,
+            "maxLength": 32,
+            "bsonType": "string"
+          },
+          "maxItems": 32,
+          "bsonType": "array"
+        },
+        "languages": {
+          "items": {
+            "pattern": "^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$",
+            "bsonType": "string"
+          },
+          "maxItems": 32,
+          "bsonType": "array"
+        },
+        "languageEvidence": {
+          "enum": [
+            "unknown",
+            "filename",
+            "verified"
+          ],
+          "bsonType": "string"
+        },
+        "revision": {
+          "minLength": 1,
+          "maxLength": 80,
+          "bsonType": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "unique": [],
+    "references": {
+      "releaseId": "releases",
+      "baseVariantId": "variants"
+    },
+    "writable": true
+  },
+  "artifacts": {
+    "schema": {
+      "bsonType": "object",
+      "additionalProperties": false,
+      "required": [
+        "_id",
+        "ownerId",
+        "createdAt",
+        "updatedAt",
+        "version",
+        "variantId",
+        "format",
+        "byteSize",
+        "label",
+        "verification"
+      ],
+      "properties": {
+        "_id": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "ownerId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "createdAt": {
+          "bsonType": "date"
+        },
+        "updatedAt": {
+          "bsonType": "date"
+        },
+        "version": {
+          "bsonType": "int",
+          "minimum": 1
+        },
+        "variantId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "format": {
+          "minLength": 1,
+          "maxLength": 16,
+          "pattern": "^[a-z0-9]+$",
+          "bsonType": "string"
+        },
+        "byteSize": {
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "bsonType": [
+            "int",
+            "long",
+            "double"
+          ],
+          "multipleOf": 1
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "bsonType": [
+            "string",
+            "null"
+          ]
+        },
+        "verification": {
+          "enum": [
+            "unverified"
+          ],
+          "bsonType": "string"
+        },
+        "label": {
+          "minLength": 1,
+          "maxLength": 256,
+          "bsonType": "string"
+        }
+      }
+    },
+    "unique": [],
+    "references": {
+      "variantId": "variants"
+    },
+    "writable": true
+  },
+  "artifactParts": {
+    "schema": {
+      "bsonType": "object",
+      "additionalProperties": false,
+      "required": [
+        "_id",
+        "ownerId",
+        "createdAt",
+        "updatedAt",
+        "version",
+        "artifactId",
+        "position",
+        "filename",
+        "byteSize"
+      ],
+      "properties": {
+        "_id": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "ownerId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "createdAt": {
+          "bsonType": "date"
+        },
+        "updatedAt": {
+          "bsonType": "date"
+        },
+        "version": {
+          "bsonType": "int",
+          "minimum": 1
+        },
+        "artifactId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "position": {
+          "minimum": 0,
+          "maximum": 127,
+          "bsonType": [
+            "int",
+            "long",
+            "double"
+          ],
+          "multipleOf": 1
+        },
+        "filename": {
+          "minLength": 1,
+          "maxLength": 255,
+          "bsonType": "string"
+        },
+        "byteSize": {
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "bsonType": [
+            "int",
+            "long",
+            "double"
+          ],
+          "multipleOf": 1
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "bsonType": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "unique": [
+      [
+        "artifactId",
+        "position"
+      ]
+    ],
+    "references": {
+      "artifactId": "artifacts"
+    },
+    "writable": true
+  },
+  "sourceAccounts": {
+    "schema": {
+      "bsonType": "object",
+      "additionalProperties": false,
+      "required": [
+        "_id",
+        "ownerId",
+        "createdAt",
+        "updatedAt",
+        "version",
+        "provider",
+        "label",
+        "enabled"
+      ],
+      "properties": {
+        "_id": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "ownerId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "createdAt": {
+          "bsonType": "date"
+        },
+        "updatedAt": {
+          "bsonType": "date"
+        },
+        "version": {
+          "bsonType": "int",
+          "minimum": 1
+        },
+        "provider": {
+          "enum": [
+            "local",
+            "smb",
+            "nfs",
+            "gdrive",
+            "opendrive",
+            "s3",
+            "box"
+          ],
+          "bsonType": "string"
+        },
+        "label": {
+          "minLength": 1,
+          "maxLength": 100,
+          "bsonType": "string"
+        },
+        "enabled": {
+          "bsonType": "bool"
+        },
+        "secretRef": {
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^secret://apiroms/[A-Za-z0-9_-]+$",
+          "bsonType": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "unique": [],
+    "references": {},
+    "writable": true
+  },
+  "sourceLocations": {
+    "schema": {
+      "bsonType": "object",
+      "additionalProperties": false,
+      "required": [
+        "_id",
+        "ownerId",
+        "createdAt",
+        "updatedAt",
+        "version",
+        "artifactId",
+        "accountId",
+        "providerFileId",
+        "sourceVersion",
+        "relativePath",
+        "available"
+      ],
+      "properties": {
+        "_id": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "ownerId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "createdAt": {
+          "bsonType": "date"
+        },
+        "updatedAt": {
+          "bsonType": "date"
+        },
+        "version": {
+          "bsonType": "int",
+          "minimum": 1
+        },
+        "artifactId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "accountId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "providerFileId": {
+          "minLength": 1,
+          "maxLength": 200,
+          "bsonType": "string"
+        },
+        "sourceVersion": {
+          "minLength": 1,
+          "maxLength": 160,
+          "bsonType": "string"
+        },
+        "relativePath": {
+          "minLength": 1,
+          "maxLength": 1024,
+          "bsonType": "string"
+        },
+        "available": {
+          "bsonType": "bool"
+        }
+      }
+    },
+    "unique": [
+      [
+        "accountId",
+        "providerFileId",
+        "sourceVersion"
+      ]
+    ],
+    "references": {
+      "artifactId": "artifacts",
+      "accountId": "sourceAccounts"
+    },
+    "writable": true
+  },
+  "libraries": {
+    "schema": {
+      "bsonType": "object",
+      "additionalProperties": false,
+      "required": [
+        "_id",
+        "ownerId",
+        "createdAt",
+        "updatedAt",
+        "version",
+        "name",
+        "platformId",
+        "enabled",
+        "roots"
+      ],
+      "properties": {
+        "_id": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "ownerId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "createdAt": {
+          "bsonType": "date"
+        },
+        "updatedAt": {
+          "bsonType": "date"
+        },
+        "version": {
+          "bsonType": "int",
+          "minimum": 1
+        },
+        "name": {
+          "minLength": 1,
+          "maxLength": 100,
+          "bsonType": "string"
+        },
+        "platformId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "enabled": {
+          "bsonType": "bool"
+        },
+        "roots": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "accountId": {
+                "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+                "bsonType": "string"
+              },
+              "folderId": {
+                "minLength": 1,
+                "maxLength": 200,
+                "bsonType": "string"
+              }
+            },
+            "required": [
+              "accountId",
+              "folderId"
+            ],
+            "bsonType": "object"
+          },
+          "maxItems": 8,
+          "bsonType": "array"
+        }
+      }
+    },
+    "unique": [],
+    "references": {
+      "platformId": "platforms"
+    },
+    "writable": true
+  },
+  "assets": {
+    "schema": {
+      "bsonType": "object",
+      "additionalProperties": false,
+      "required": [
+        "_id",
+        "ownerId",
+        "createdAt",
+        "updatedAt",
+        "version",
+        "kind",
+        "storageKey",
+        "mimeType",
+        "byteSize",
+        "provider"
+      ],
+      "properties": {
+        "_id": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "ownerId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "createdAt": {
+          "bsonType": "date"
+        },
+        "updatedAt": {
+          "bsonType": "date"
+        },
+        "version": {
+          "bsonType": "int",
+          "minimum": 1
+        },
+        "kind": {
+          "enum": [
+            "cover",
+            "background",
+            "screenshot",
+            "platform-icon"
+          ],
+          "bsonType": "string"
+        },
+        "storageKey": {
+          "minLength": 1,
+          "maxLength": 256,
+          "bsonType": "string"
+        },
+        "mimeType": {
+          "enum": [
+            "image/png",
+            "image/jpeg",
+            "image/webp"
+          ],
+          "bsonType": "string"
+        },
+        "byteSize": {
+          "minimum": 0,
+          "maximum": 8388608,
+          "bsonType": [
+            "int",
+            "long",
+            "double"
+          ],
+          "multipleOf": 1
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "bsonType": [
+            "string",
+            "null"
+          ]
+        },
+        "provider": {
+          "minLength": 1,
+          "maxLength": 100,
+          "bsonType": "string"
+        },
+        "attribution": {
+          "minLength": 1,
+          "maxLength": 1000,
+          "bsonType": [
+            "string",
+            "null"
+          ]
+        },
+        "licenseNote": {
+          "minLength": 1,
+          "maxLength": 1000,
+          "bsonType": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "unique": [
+      [
+        "storageKey"
+      ]
+    ],
+    "references": {},
+    "writable": true
+  },
+  "legacyAliases": {
+    "schema": {
+      "bsonType": "object",
+      "additionalProperties": false,
+      "required": [
+        "_id",
+        "ownerId",
+        "createdAt",
+        "updatedAt",
+        "version",
+        "namespace",
+        "value",
+        "entityType",
+        "entityId"
+      ],
+      "properties": {
+        "_id": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "ownerId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "createdAt": {
+          "bsonType": "date"
+        },
+        "updatedAt": {
+          "bsonType": "date"
+        },
+        "version": {
+          "bsonType": "int",
+          "minimum": 1
+        },
+        "namespace": {
+          "enum": [
+            "nas-file-v1"
+          ],
+          "bsonType": "string"
+        },
+        "value": {
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$",
+          "bsonType": "string"
+        },
+        "entityType": {
+          "enum": [
+            "artifacts"
+          ],
+          "bsonType": "string"
+        },
+        "entityId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        }
+      }
+    },
+    "unique": [
+      [
+        "namespace",
+        "value"
+      ]
+    ],
+    "references": {
+      "entityId": "artifacts"
+    },
+    "writable": true
+  },
+  "scanJobs": {
+    "schema": {
+      "bsonType": "object",
+      "additionalProperties": false,
+      "required": [
+        "_id",
+        "ownerId",
+        "createdAt",
+        "updatedAt",
+        "version",
+        "libraryId",
+        "state",
+        "filesSeen"
+      ],
+      "properties": {
+        "_id": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "ownerId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "createdAt": {
+          "bsonType": "date"
+        },
+        "updatedAt": {
+          "bsonType": "date"
+        },
+        "version": {
+          "bsonType": "int",
+          "minimum": 1
+        },
+        "libraryId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "state": {
+          "enum": [
+            "queued",
+            "running",
+            "completed",
+            "failed",
+            "cancelled"
+          ],
+          "bsonType": "string"
+        },
+        "filesSeen": {
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "bsonType": [
+            "int",
+            "long",
+            "double"
+          ],
+          "multipleOf": 1
+        },
+        "message": {
+          "minLength": 1,
+          "maxLength": 500,
+          "bsonType": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "unique": [],
+    "references": {
+      "libraryId": "libraries"
+    },
+    "writable": false
+  },
+  "preparationJobs": {
+    "schema": {
+      "bsonType": "object",
+      "additionalProperties": false,
+      "required": [
+        "_id",
+        "ownerId",
+        "createdAt",
+        "updatedAt",
+        "version",
+        "artifactId",
+        "deviceId",
+        "state",
+        "bytesDone",
+        "idempotencyKey"
+      ],
+      "properties": {
+        "_id": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "ownerId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "createdAt": {
+          "bsonType": "date"
+        },
+        "updatedAt": {
+          "bsonType": "date"
+        },
+        "version": {
+          "bsonType": "int",
+          "minimum": 1
+        },
+        "artifactId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "deviceId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "state": {
+          "enum": [
+            "queued",
+            "preparing",
+            "verifying",
+            "ready",
+            "failed",
+            "cancelled"
+          ],
+          "bsonType": "string"
+        },
+        "bytesDone": {
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "bsonType": [
+            "int",
+            "long",
+            "double"
+          ],
+          "multipleOf": 1
+        },
+        "idempotencyKey": {
+          "minLength": 1,
+          "maxLength": 100,
+          "bsonType": "string"
+        }
+      }
+    },
+    "unique": [
+      [
+        "deviceId",
+        "idempotencyKey"
+      ]
+    ],
+    "references": {
+      "artifactId": "artifacts",
+      "deviceId": "devices"
+    },
+    "writable": false
+  },
+  "cacheEntries": {
+    "schema": {
+      "bsonType": "object",
+      "additionalProperties": false,
+      "required": [
+        "_id",
+        "ownerId",
+        "createdAt",
+        "updatedAt",
+        "version",
+        "artifactId",
+        "storageKey",
+        "byteSize",
+        "sha256",
+        "state",
+        "lastAccessedAt"
+      ],
+      "properties": {
+        "_id": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "ownerId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "createdAt": {
+          "bsonType": "date"
+        },
+        "updatedAt": {
+          "bsonType": "date"
+        },
+        "version": {
+          "bsonType": "int",
+          "minimum": 1
+        },
+        "artifactId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "storageKey": {
+          "minLength": 1,
+          "maxLength": 256,
+          "bsonType": "string"
+        },
+        "byteSize": {
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "bsonType": [
+            "int",
+            "long",
+            "double"
+          ],
+          "multipleOf": 1
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "bsonType": "string"
+        },
+        "state": {
+          "enum": [
+            "partial",
+            "verified",
+            "evicting"
+          ],
+          "bsonType": "string"
+        },
+        "lastAccessedAt": {
+          "bsonType": "date"
+        }
+      }
+    },
+    "unique": [
+      [
+        "storageKey"
+      ]
+    ],
+    "references": {
+      "artifactId": "artifacts"
+    },
+    "writable": false
+  },
+  "leases": {
+    "schema": {
+      "bsonType": "object",
+      "additionalProperties": false,
+      "required": [
+        "_id",
+        "ownerId",
+        "createdAt",
+        "updatedAt",
+        "version",
+        "cacheEntryId",
+        "deviceId",
+        "expiresAt"
+      ],
+      "properties": {
+        "_id": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "ownerId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "createdAt": {
+          "bsonType": "date"
+        },
+        "updatedAt": {
+          "bsonType": "date"
+        },
+        "version": {
+          "bsonType": "int",
+          "minimum": 1
+        },
+        "cacheEntryId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "deviceId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "expiresAt": {
+          "bsonType": "date"
+        }
+      }
+    },
+    "unique": [],
+    "references": {
+      "cacheEntryId": "cacheEntries",
+      "deviceId": "devices"
+    },
+    "writable": false
+  },
+  "devices": {
+    "schema": {
+      "bsonType": "object",
+      "additionalProperties": false,
+      "required": [
+        "_id",
+        "ownerId",
+        "createdAt",
+        "updatedAt",
+        "version",
+        "name",
+        "kind",
+        "tokenHash",
+        "enabled"
+      ],
+      "properties": {
+        "_id": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "ownerId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "createdAt": {
+          "bsonType": "date"
+        },
+        "updatedAt": {
+          "bsonType": "date"
+        },
+        "version": {
+          "bsonType": "int",
+          "minimum": 1
+        },
+        "name": {
+          "minLength": 1,
+          "maxLength": 100,
+          "bsonType": "string"
+        },
+        "kind": {
+          "enum": [
+            "ps5",
+            "ps4",
+            "pc",
+            "other"
+          ],
+          "bsonType": "string"
+        },
+        "tokenHash": {
+          "pattern": "^[a-f0-9]{64}$",
+          "bsonType": "string"
+        },
+        "enabled": {
+          "bsonType": "bool"
+        }
+      }
+    },
+    "unique": [],
+    "references": {},
+    "writable": false
+  },
+  "installations": {
+    "schema": {
+      "bsonType": "object",
+      "additionalProperties": false,
+      "required": [
+        "_id",
+        "ownerId",
+        "createdAt",
+        "updatedAt",
+        "version",
+        "deviceId",
+        "artifactId",
+        "state",
+        "byteSize",
+        "reportedAt"
+      ],
+      "properties": {
+        "_id": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "ownerId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "createdAt": {
+          "bsonType": "date"
+        },
+        "updatedAt": {
+          "bsonType": "date"
+        },
+        "version": {
+          "bsonType": "int",
+          "minimum": 1
+        },
+        "deviceId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "artifactId": {
+          "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+          "bsonType": "string"
+        },
+        "state": {
+          "enum": [
+            "downloading",
+            "verified",
+            "removed"
+          ],
+          "bsonType": "string"
+        },
+        "byteSize": {
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "bsonType": [
+            "int",
+            "long",
+            "double"
+          ],
+          "multipleOf": 1
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "bsonType": [
+            "string",
+            "null"
+          ]
+        },
+        "reportedAt": {
+          "bsonType": "date"
+        }
+      }
+    },
+    "unique": [
+      [
+        "deviceId",
+        "artifactId"
+      ]
+    ],
+    "references": {
+      "deviceId": "devices",
+      "artifactId": "artifacts"
+    },
+    "writable": false
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "name": "apiroms",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Private ROM catalog API, isolated MongoDB foundation",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/server.js",
+    "test": "tsx --test --test-concurrency=1 test/*.test.ts",
+    "test:coverage": "tsx --test --experimental-test-coverage --test-coverage-lines=80 --test-coverage-branches=80 --test-coverage-functions=80 --test-concurrency=1 test/*.test.ts",
+    "lab:init": "node scripts/init-lab.mjs",
+    "lab:up": "docker compose -p apiroms-lab up -d --build --wait",
+    "lab:test": "docker compose -p apiroms-lab run --rm -e MONGO_DB=apiroms_test api npm run test:coverage",
+    "lab:down": "docker compose -p apiroms-lab down",
+    "import:plan": "npm run build && node scripts/plan-nas-import.mjs",
+    "docs:export": "npm run build && node scripts/export-docs.mjs",
+    "smoke": "node scripts/smoke-lab.mjs",
+    "drive:index": "node scripts/index-drive.mjs",
+    "drive:smoke": "node scripts/smoke-drive-download.mjs"
+  },
+  "dependencies": {
+    "@fastify/rate-limit": "11.3.0",
+    "@fastify/swagger": "9.9.5",
+    "@fastify/swagger-ui": "6.1.5",
+    "fastify": "5.12.8",
+    "lucide": "1.88.0",
+    "mongodb": "7.10.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "sharp": "0.35.6",
+    "tar-stream": "3.3.0",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}

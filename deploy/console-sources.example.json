@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "consoles": [
+    {
+      "key": "nes",
+      "enabled": false,
+      "libraryId": "REPLACE_WITH_EXISTING_LIBRARY_ID",
+      "roots": [
+        {
+          "remote": "cloud",
+          "rootFolderId": "REPLACE_WITH_DRIVE_FOLDER_ID",
+          "path": "",
+          "recursive": true
+        }
+      ]
+    }
+  ]
+}

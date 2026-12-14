@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {resolveCoverImage} from './lib/cover-image.mjs';
+const png=Buffer.from([137,80,78,71,13,10,26,10,0,0,0,0]),bytes=new Map(),entries=new Map();
+const add=(name,data)=>{const b=Buffer.isBuffer(data)?data:Buffer.from(data),path='Named_Boxarts/'+name,entry={path,mode:'100644',type:'blob',size:b.length,sha:createHash('sha1').update(Buffer.concat([Buffer.from('blob '+b.length+'\0'),b])).digest('hex')};bytes.set(path,b);entries.set(path,entry);return entry;};
+const real=add('California Games (World).png',png),alias=add('California Games (USA, Europe).png',real.path.split('/').at(-1));
+let calls=0;const request=async entry=>{calls++;return bytes.get(entry.path);};
+const result=await resolveCoverImage(alias,entries,request);assert.deepEqual(result.bytes,png);assert.equal(result.entry.path,real.path);assert.equal(result.chain.length,2);assert.equal(calls,2);
+assert.equal((await resolveCoverImage(real,entries,request)).chain.length,1);
+for(const [name,value]of [['external.png','https://example.com/cover.png'],['escape.png','../cover.png'],['windows.png','..\\cover.png'],['missing.png','Not present.png'],['text.png','Not an image'],['multiline.png','One.png\nTwo.png']])assert.equal(await resolveCoverImage(add(name,value),entries,request),null);
+const a=add('cycle-a.png','cycle-b.png');add('cycle-b.png','cycle-a.png');assert.equal(await resolveCoverImage(a,entries,request),null);
+const mismatch=add('mismatch.png',png);assert.equal(await resolveCoverImage(mismatch,entries,async()=>Buffer.from('wrong')),null);
+const chain=add('chain-0.png','chain-1.png');for(let i=1;i<=5;i++)add('chain-'+i+'.png','chain-'+(i+1)+'.png');assert.equal(await resolveCoverImage(chain,entries,request),null);
+await assert.rejects(resolveCoverImage(alias,entries,async()=>{throw Error('provider_rate_limit');}),/provider_rate_limit/);
+console.log('Cover alias integrity, local paths, cycles, bounded depth and provider pause tests passed');

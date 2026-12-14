@@ -1,0 +1,11 @@
+[Unit]
+Description=apiRoms automatic cover review on Acer
+[Service]
+Type=oneshot
+WorkingDirectory=/home/dmoir/apiroms-server
+ExecStart=/usr/bin/node scripts/independent-covers.mjs
+MemoryMax=512M
+CPUQuota=40%
+Nice=10
+TimeoutStartSec=6h
+UMask=0077

@@ -1,0 +1,9 @@
+[Unit]
+Description=apiRoms verified platform display titles
+[Service]
+Type=oneshot
+WorkingDirectory=/home/dmoir/apiroms-server
+ExecStart=/usr/bin/node scripts/generate-automatic-titles.mjs
+MemoryMax=512M
+CPUQuota=20%
+UMask=0077

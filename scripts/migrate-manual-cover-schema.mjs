@@ -1,0 +1,8 @@
+import {execFileSync} from 'node:child_process';import {writeFile} from 'node:fs/promises';
+if(process.cwd()!=='/home/dmoir/apiroms-server')throw Error('Acer only');
+const schema=JSON.parse(execFileSync('docker',['compose','-f','compose.server.yml','run','--rm','--no-deps','-T','api','node','--input-type=module','-e',"import {mongoSchema} from './dist/models.js';console.log(JSON.stringify(mongoSchema('catalogEdits')));"],{encoding:'utf8',stdio:['ignore','pipe','pipe']}));
+const auth="const fs=require('fs');db.getSiblingDB('admin').auth(fs.readFileSync('/run/secrets/mongo_root_user','utf8').trim(),fs.readFileSync('/run/secrets/mongo_root_password','utf8').trim());const lab=db.getSiblingDB('apiroms_lab');";
+const run=s=>execFileSync('docker',['exec','-i','apiroms-server-mongo-1','mongosh','--quiet','--eval',auth+s],{encoding:'utf8'});
+await writeFile('.local/reviews/new-consoles-2026-12-09/catalog-edits-before-manual-cover.json',run("print(EJSON.stringify({info:lab.getCollectionInfos({name:'catalogEdits'})[0],docs:lab.catalogEdits.find().toArray()}));"),{flag:'wx',mode:0o600});
+run("const old=lab.getCollectionInfos({name:'catalogEdits'})[0].options.validator.$jsonSchema;if(old.properties.manualCoverSha)throw Error('Already migrated');const next="+JSON.stringify(schema)+";const copy=JSON.parse(JSON.stringify(next));delete copy.properties.manualCoverSha;if(JSON.stringify(old)!==JSON.stringify(copy))throw Error('Unexpected prior schema');const r=lab.runCommand({collMod:'catalogEdits',validator:{$jsonSchema:next},validationLevel:'strict',validationAction:'error'});if(r.ok!==1)throw Error('Migration failed');");
+console.log('Only optional manualCoverSha validator added; existing documents unchanged');

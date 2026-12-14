@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="dark">
+  <title>Catálogo · apiRoms</title><link rel="stylesheet" href="/catalog/app.css">
+  <script src="/catalog/lucide.js" defer></script><script src="/catalog/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/catalog/" aria-label="apiRoms, catálogo"><span class="brand-symbol"><i data-lucide="layers"></i></span><strong>api<span>Roms</span></strong><span class="local-tag">LOCAL</span></a>
+    <nav aria-label="Principal"><button class="nav-button selected" id="nav-catalog"><i data-lucide="library"></i><span>Catálogo</span></button><button class="nav-button" id="nav-downloads"><i data-lucide="arrow-down-to-line"></i><span>Descargas</span><span id="active-count" class="counter" hidden></span></button></nav>
+    <div class="top-actions"><span id="connection" class="connection"><span></span>Conectando</span><button class="icon-button" id="logout" aria-label="Cerrar sesión" title="Cerrar sesión"><i data-lucide="log-out"></i></button></div>
+  </header>
+  <div class="workspace">
+    <aside class="sidebar" aria-label="Consolas"><div class="side-heading"><span>MI COLECCIÓN</span><i data-lucide="gamepad-2"></i></div><button id="all-platforms" class="platform-button active"><i data-lucide="grid-2x2"></i><span>Todas las consolas</span><small id="all-count">—</small></button><div id="platforms"></div><div class="side-footer"><i data-lucide="shield-check"></i><div><strong>Biblioteca privada</strong><span id="cover-count">— portadas</span></div></div></aside>
+    <main id="main">
+      <section id="catalog-view">
+        <div class="page-heading"><div><span class="eyebrow">BIBLIOTECA PERSONAL</span><h1 id="page-title">Catálogo</h1><p id="collection-count">Conectando con la biblioteca…</p></div><button class="icon-button" id="refresh" title="Actualizar catálogo" aria-label="Actualizar catálogo"><i data-lucide="refresh-cw"></i></button></div>
+        <div class="status-tabs" role="tablist" aria-label="Estado del archivo"><button role="tab" data-status="all" aria-selected="true">Catalogados <span id="count-all">—</span></button><button role="tab" data-status="available" aria-selected="false">Disponibles <span id="count-available">—</span></button><button role="tab" data-status="downloaded" aria-selected="false">Descargados <span id="count-downloaded">—</span></button></div>
+        <div class="toolbar"><label class="search"><i data-lucide="search"></i><input id="search" type="search" placeholder="Buscar en tu colección" maxlength="100" aria-label="Buscar archivos"><kbd>/</kbd></label><select id="mobile-platform" aria-label="Consola"><option value="">Todas las consolas</option></select><label class="sort"><i data-lucide="arrow-down-a-z"></i><select id="sort" aria-label="Ordenar"><option value="covers">Portadas primero</option><option value="title">Nombre: A–Z</option></select></label><div class="view-toggle" aria-label="Vista"><button class="icon-button active" data-view="grid" aria-label="Ver cuadrícula" title="Cuadrícula" aria-pressed="true"><i data-lucide="grid-2x2"></i></button><button class="icon-button" data-view="list" aria-label="Ver lista" title="Lista" aria-pressed="false"><i data-lucide="list"></i></button></div></div>
+        <div class="result-heading"><span id="result-label">—</span><span id="page-label"></span></div>
+        <div id="catalog-error" class="message error" hidden><i data-lucide="circle-alert"></i><span></span><button id="retry">Reintentar</button></div>
+        <div id="catalog-loading" class="loading" role="status"><span class="spinner"></span><span>Cargando colección</span></div>
+        <div id="empty" class="empty" hidden><i data-lucide="search-x"></i><h2>Sin resultados</h2><p>Prueba otra búsqueda o consola.</p><button id="clear-filters">Restablecer filtros</button></div>
+        <div id="games" class="games-grid" aria-live="polite"></div>
+        <div class="pagination" id="pagination" hidden><button id="previous" class="secondary"><i data-lucide="chevron-left"></i>Anterior</button><span id="pagination-label"></span><button id="next" class="secondary">Siguiente<i data-lucide="chevron-right"></i></button></div>
+      </section>
+      <section id="downloads-view" hidden><div class="page-heading"><div><span class="eyebrow">BIBLIOTECA PERSONAL</span><h1>Descargas</h1><p id="download-count">—</p></div><button class="icon-button" id="refresh-downloads" title="Actualizar descargas" aria-label="Actualizar descargas"><i data-lucide="refresh-cw"></i></button></div><div id="storage" class="storage"><i data-lucide="hard-drive"></i><div><strong>Caché local</strong><span id="storage-label">—</span></div><progress id="storage-meter" max="1" value="0"></progress></div><div id="download-list" class="download-list"></div></section>
+      <footer class="page-footer"><span><i data-lucide="lock-keyhole"></i> Colección privada</span><span>apiRoms <span id="version">0.4.0</span></span></footer>
+    </main>
+  </div>
+  <dialog id="detail" class="detail-dialog" aria-labelledby="detail-title"><button id="close-detail" class="icon-button close-dialog" aria-label="Cerrar ficha" title="Cerrar ficha"><i data-lucide="x"></i></button><div id="detail-body"></div></dialog>
+  <dialog id="login" class="login-dialog" aria-labelledby="login-title"><form id="login-form"><span class="brand-symbol"><i data-lucide="layers"></i></span><span class="eyebrow">BIBLIOTECA PERSONAL</span><h1 id="login-title">apiRoms</h1><label for="access-key">Clave de acceso</label><input id="access-key" type="password" autocomplete="off" spellcheck="false" required minlength="64" maxlength="64"><p id="login-error" class="login-error" role="alert" hidden></p><button class="primary" type="submit"><i data-lucide="log-in"></i>Entrar</button></form></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

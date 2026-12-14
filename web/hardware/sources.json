@@ -1,0 +1,430 @@
+{
+  "repository": "https://github.com/fabricecaruso/es-theme-carbon",
+  "revision": "f58038ef7797d87904fea1ca2d8bdf5c52721a0b",
+  "license": "Upstream artwork rights must be reviewed before redistribution or commercial release; trademarks belong to their owners.",
+  "items": [
+    {
+      "name": "nes",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/nes.png",
+      "byteSize": 96920,
+      "sha256": "a1dc4e4a4aa4e54bdc2c5ab2637ace09e5ebd5032c947d3143f2179e648d9cf7"
+    },
+    {
+      "name": "snes",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/snes.png",
+      "byteSize": 26138,
+      "sha256": "85485b6036055513473666b83a16b5bdaed7dd58bd13090a8783bfbfb8634407"
+    },
+    {
+      "name": "n64",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/n64.png",
+      "byteSize": 24968,
+      "sha256": "33d000912751b2796ecdf3ee22042be9deca1fd91fa0633259ce8181a89bfd8f"
+    },
+    {
+      "name": "gc",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/gc.png",
+      "byteSize": 32694,
+      "sha256": "a6a255b789bdf0a4fbfc100f12ce4b05888a7e9d882c48e587d27b766f3ace0e"
+    },
+    {
+      "name": "wii",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/wii.png",
+      "byteSize": 24852,
+      "sha256": "2e4df49b196d4e9ab15ecf8d4d3a2f973ebc144046b4b022712ca0e7300becf9"
+    },
+    {
+      "name": "wiiu",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/wiiu.png",
+      "byteSize": 18027,
+      "sha256": "f0ea3d6ca9d7149b9891b3426a02b9d6787929e4c3051b630ad6aa08fdc00c91"
+    },
+    {
+      "name": "switch",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/switch.png",
+      "byteSize": 99469,
+      "sha256": "9f6676785f20055828610a1128ac03d5671f8208232beec2edc9db62ca21deb0"
+    },
+    {
+      "name": "gb",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/gb.png",
+      "byteSize": 21738,
+      "sha256": "3f3aa3e459a19de1c58c896f83a0b5d2a53eb2d1d078f5154bb64c4eb96157fc"
+    },
+    {
+      "name": "gbc",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/gbc.png",
+      "byteSize": 23036,
+      "sha256": "eb3d439757351143fa4a48fcbdc193649f8b7e03429a7681f4cba87ea342b9a6"
+    },
+    {
+      "name": "gba",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/gba.png",
+      "byteSize": 17578,
+      "sha256": "a25286c7ba7f3bb9f7081ae8ecddabfd3ff4c09e3f677b1ab33a39f77930575f"
+    },
+    {
+      "name": "nds",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/nds.png",
+      "byteSize": 43061,
+      "sha256": "6420dfca59e1b5c3bb1b597a492af9ea41e8238806f85ed281b2ce8aafbdc3db"
+    },
+    {
+      "name": "3ds",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/3ds.png",
+      "byteSize": 51192,
+      "sha256": "95db5c6081c8cb5bac20f7a807a8d335c18cfcf5068240755e2ca334b5deae35"
+    },
+    {
+      "name": "psx",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/psx.png",
+      "byteSize": 22238,
+      "sha256": "c93cb0760af1a622399de6336c1ad535b734f04816e88b4eebf1d60095a63442"
+    },
+    {
+      "name": "ps2",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/ps2.png",
+      "byteSize": 22664,
+      "sha256": "eca67106e92e0d2dd6b0c2a779779bdf6e6a3ac7e8d586d6d7e1f8e0271aa2d8"
+    },
+    {
+      "name": "ps3",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/ps3.png",
+      "byteSize": 24581,
+      "sha256": "018674b018b776bf728e3552d9788406a17b46493b40bb1ffb2aa44554b9cd52"
+    },
+    {
+      "name": "ps4",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/ps4.png",
+      "byteSize": 311166,
+      "sha256": "9bf388807f743691e1427bcf519398642c76c667c05a35e420beaa5e41a7427e"
+    },
+    {
+      "name": "psp",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/psp.png",
+      "byteSize": 30081,
+      "sha256": "b2642c5cfd3b1ac4e0131a6deedd224a7086f2ddcc13df91c09555e7a028a6f1"
+    },
+    {
+      "name": "psvita",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/psvita.png",
+      "byteSize": 176070,
+      "sha256": "2a1f4f97ba63092de06b0fa47e87b4d5ffb1d150ec53ba0b68422bbe629dcf09"
+    },
+    {
+      "name": "genesis",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/genesis.png",
+      "byteSize": 19754,
+      "sha256": "7744c8a447127b0697ca6b5383b479b9db07f98a0d3fc095fd0fa2387fa074ca"
+    },
+    {
+      "name": "dreamcast",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/dreamcast.png",
+      "byteSize": 25279,
+      "sha256": "5487bd1cafbd6bda89d678ecdebfc97120a950a4dc5f3130e48a591cb5a47ce3"
+    },
+    {
+      "name": "saturn",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/saturn.png",
+      "byteSize": 27852,
+      "sha256": "d6472ea9976ca800392626f0c74eac167fb81d0b68e2dbcc6572ec3dff99799e"
+    },
+    {
+      "name": "mastersystem",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/mastersystem.png",
+      "byteSize": 26134,
+      "sha256": "cfd7d4859f95460a0f00f00d01218d546b6d0d341b9615fa3c6ff5053a31e6f5"
+    },
+    {
+      "name": "gamegear",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/gamegear.png",
+      "byteSize": 35769,
+      "sha256": "a60b5e95aaece5ad3195332c0d3a578a66471b4474706a19b504a4f1d6d982ef"
+    },
+    {
+      "name": "xbox",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/xbox.png",
+      "byteSize": 24776,
+      "sha256": "cdb72d2c210711e96763c18e39358e64ae884eabd294bcd1cec17e39246e6c0a"
+    },
+    {
+      "name": "xbox360",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/xbox360.png",
+      "byteSize": 59079,
+      "sha256": "bacf5c7519203c91ca602e4b7304ba4b9d174b678fdfc2dbee990688f66a98bd"
+    },
+    {
+      "name": "neogeo",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/neogeo.png",
+      "byteSize": 27553,
+      "sha256": "8974fefba7e33f1e80a2f8cf3ab6b0cbaf59df14da5968d2e3bc6152717fb012"
+    },
+    {
+      "name": "neogeocd",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/neogeocd.png",
+      "byteSize": 18523,
+      "sha256": "dbbbc382bf1e7c60bf66178097f176dd98c19fd940b58fa4cf6dd0b6984f9431"
+    },
+    {
+      "name": "arcade",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/arcade.png",
+      "byteSize": 54146,
+      "sha256": "b45c9034cbba7491915c85d1e77015b28d4dd4e5c05a2419a0edc82593f42770"
+    },
+    {
+      "name": "atari2600",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/atari2600.png",
+      "byteSize": 29542,
+      "sha256": "55e74bc85e3aa5a2931789e59f4faec9f90ce947baaacbceca2f1fe77c08d000"
+    },
+    {
+      "name": "atari5200",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/atari5200.png",
+      "byteSize": 25574,
+      "sha256": "87b1a3a99aa6f761bb3b51b097bd6e5b9a7bf7da6a22d1e282b5d2c93cffc8e3"
+    },
+    {
+      "name": "atari7800",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/atari7800.png",
+      "byteSize": 20977,
+      "sha256": "f3533cf8f77a25f5ea2aaf5c03a36d3fe8f5594b0ef1e629a607057d28ceae5e"
+    },
+    {
+      "name": "atarijaguar",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/atarijaguar.png",
+      "byteSize": 23672,
+      "sha256": "3dad6aa4bb57de3f4d2429472fb0bb49acebd4e89f1026e927b92f95b50ba8e5"
+    },
+    {
+      "name": "3do",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/3do.png",
+      "byteSize": 30017,
+      "sha256": "6c3141435e853afe065ca1181028e3fc239a1e225bc6c368822a73fe599aac2b"
+    },
+    {
+      "name": "pcengine",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/pcengine.png",
+      "byteSize": 46474,
+      "sha256": "99efdd65aa5b4d234e48cdfcbed2837f57c00baac31c9134300c2a7e39a18391"
+    },
+    {
+      "name": "pcenginecd",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/pcenginecd.png",
+      "byteSize": 30211,
+      "sha256": "051a7229d97453463a42fe2c376fed2cfc4150c7b652707980c876dd8fbfefca"
+    },
+    {
+      "name": "segacd",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/segacd.png",
+      "byteSize": 32666,
+      "sha256": "41565e3ea6c506f2a06af7d2f2b64a5bfee5f5dc8ceeab8e91c41b913abc5ab7"
+    },
+    {
+      "name": "sega32x",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/sega32x.png",
+      "byteSize": 26798,
+      "sha256": "f0c3a0d544b5e9a7923dff81e228f0dbef6235be310fd65f884d9e1af15ba11f"
+    },
+    {
+      "name": "ngp",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/ngp.png",
+      "byteSize": 36835,
+      "sha256": "1b4103aa8412e938e65abffdee21ce622e46d011597958617faa0d3501be4da6"
+    },
+    {
+      "name": "ngpc",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/ngpc.png",
+      "byteSize": 34083,
+      "sha256": "96186e03818e1437e3d8162686bed54e29f604aa1cdf8f4af5fdf0ca6cbc66d6"
+    },
+    {
+      "name": "wonderswan",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/wonderswan.png",
+      "byteSize": 38755,
+      "sha256": "994e3ae2ad667e160073e833c4b8a4df993649f5ad1f5468d1882d141f3b709f"
+    },
+    {
+      "name": "wonderswancolor",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/wonderswancolor.png",
+      "byteSize": 42119,
+      "sha256": "c00f88cdb6a8879c107a686926e63e03ae6ad73cbb32a0ea04cd5d4ce6cf6a80"
+    },
+    {
+      "name": "colecovision",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/colecovision.png",
+      "byteSize": 35014,
+      "sha256": "54a488662a5bc838bd61285a35afae86e39d44a8557fbd5745b64c5012048f65"
+    },
+    {
+      "name": "intellivision",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/intellivision.png",
+      "byteSize": 27963,
+      "sha256": "233b741a5c6fe59992da9080390fdcd9ef9673692edaf156aa7d5542f4ca80cf"
+    },
+    {
+      "name": "vectrex",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/vectrex.png",
+      "byteSize": 23499,
+      "sha256": "e5c4c63c9061b5d6be9f4bb8b3823e981067064e7a701a4d2793f4052307018a"
+    },
+    {
+      "name": "amiga1200",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/amiga1200.png",
+      "byteSize": 46370,
+      "sha256": "7aed81c00bd4402005c0694a966944d31ecb8cd9cc486d51d1f5059a546c58e2"
+    },
+    {
+      "name": "amstradcpc",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/amstradcpc.png",
+      "byteSize": 28056,
+      "sha256": "dbf2e011d86e6154b28cc839d9d30ff304fac807103e43ab9c996d00e2f18e50"
+    },
+    {
+      "name": "atomiswave",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/atomiswave.png",
+      "byteSize": 40496,
+      "sha256": "6ee4ce09b239d6c09997743c526e11dcb9137a063bde72d24b401a819f0d3957"
+    },
+    {
+      "name": "c20",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/c20.png",
+      "byteSize": 35693,
+      "sha256": "4ba9cedb328ee590bdcffcb7ed04a2c4471bc5ff5a78509695696c64313df112"
+    },
+    {
+      "name": "cdi",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/cdi.png",
+      "byteSize": 38662,
+      "sha256": "dbabaa49b9b2777faf47b3ed41793ff3d6996a06ef3ac769e584933fd826c383"
+    },
+    {
+      "name": "c64",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/c64.png",
+      "byteSize": 28403,
+      "sha256": "040c654fada22cecdbf2b52123bee37c5993f22f0712445c88561e3b910a2b8a"
+    },
+    {
+      "name": "fds",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/fds.png",
+      "byteSize": 33251,
+      "sha256": "949d6060b5b27b342ae83ecf88e2d855d8f47a0aa44c91c2d60b9a8e80fe3c21"
+    },
+    {
+      "name": "fbneo",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/fbneo.png",
+      "byteSize": 48889,
+      "sha256": "8d3fd5c6fdb692e6b277348a8a0aea49540fffd0da7a34ad622aeef557d9ac7b"
+    },
+    {
+      "name": "gameandwatch",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/gameandwatch.png",
+      "byteSize": 44141,
+      "sha256": "68cab311140eb586ba00150ab7fc0787b2912f89bb082a5089225b4a9e732835"
+    },
+    {
+      "name": "naomi",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/naomi.png",
+      "byteSize": 24082,
+      "sha256": "3ed2eab875feaf1cf713b10bebf63d037d5c8a92f928e51f2067fcc13f88eb6c"
+    },
+    {
+      "name": "pokemini",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/pokemini.png",
+      "byteSize": 54541,
+      "sha256": "d81ba82372560985b05434a7cbbe3366341702cb1100807b1f680179a172e067"
+    },
+    {
+      "name": "atarilynx",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/atarilynx.png",
+      "byteSize": 27916,
+      "sha256": "c941348446fdc0ab6e6b1d06fff39f87c553529a08d19f86eb3409be925cc21c"
+    },
+    {
+      "name": "virtualboy",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/virtualboy.png",
+      "byteSize": 30631,
+      "sha256": "94f64d2769c0a53d8ccdeb1726ee7e08c0ee89b90770fbe632856a913e06e694"
+    },
+    {
+      "name": "switch2",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/89/Nintendo_Switch_2_console_in_handheld_mode.png",
+      "page": "https://commons.wikimedia.org/wiki/File:Nintendo_Switch_2_console_in_handheld_mode.png",
+      "author": "AOMAF2024",
+      "license": "CC0-1.0",
+      "byteSize": 640115,
+      "sha256": "61a30ddc381d05bc267c01d4a90d23b4fed36bf67afd65ed9c1b40be1e077f7a"
+    },
+    {
+      "name": "gx4000",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/gx4000.png",
+      "byteSize": 19689,
+      "sha256": "4fb19308de5d9f523439aa965f333242370c18863176232c2c7f8991a0c889bd"
+    },
+    {
+      "name": "msx2",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/msx2.png",
+      "byteSize": 37534,
+      "sha256": "bbec84a374f57ed090a5835192f124fa352fd6ebe5e37e9cfcf3b3fb2a95a997"
+    },
+    {
+      "name": "supergrafx",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/supergrafx.png",
+      "byteSize": 26918,
+      "sha256": "486d8f7e43861d8408478e5a19523c79dd8c64d797f76f80605fb6b240369568"
+    },
+    {
+      "name": "x68000",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/x68000.png",
+      "byteSize": 31819,
+      "sha256": "eac4db6086ec1cc28733fde5c00457522aa4a70b252e0dc56edc7a1674f1614e"
+    },
+    {
+      "name": "zx81",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/zx81.png",
+      "byteSize": 22064,
+      "sha256": "4bd8be1c6e629eb9a40700521dcf5b627c8c6b81df4ad44655175b8b6cdd5fb6"
+    },
+    {
+      "name": "zxspectrum",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/zxspectrum.png",
+      "byteSize": 41502,
+      "sha256": "0a5a704ae871a3ca03fb1be61804b413400cbeac2e0fc892adba802acd93c8d1"
+    },
+    {
+      "name": "odyssey2",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/odyssey2.png",
+      "byteSize": 31123,
+      "sha256": "d5b66c85cde5285a398ebcfc84334b6b9ddfc616c177abdfe65aea371e1fbd84"
+    },
+    {
+      "name": "model2",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/model2.png",
+      "byteSize": 27401,
+      "sha256": "c64943cded6f599f11bffd8eb4518d68ec3bda19ddb66a3a3f8a686ab2fc78b2"
+    },
+    {
+      "name": "model3",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/model3.png",
+      "byteSize": 53362,
+      "sha256": "3390aa3a1697f26356e22d9c77e0cb27ed8593735a1f1f566df6d812c298cd9f"
+    },
+    {
+      "name": "openbor",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/openbor.png",
+      "byteSize": 228947,
+      "sha256": "54a26e98a42d8f1df54b0ea85ba5770439147f0056ce026ba850bd4f910b58dc"
+    },
+    {
+      "name": "pico8",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/pico8.png",
+      "byteSize": 170817,
+      "sha256": "de32a22e10c5ae24a603d045ba357bfcb1a8cf57f81327f2adee2688be10b27b"
+    },
+    {
+      "name": "sg1000",
+      "url": "https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/f58038ef7797d87904fea1ca2d8bdf5c52721a0b/art/consoles/sg-1000.png",
+      "byteSize": 100351,
+      "sha256": "b1b85ff4dbb62d98765bfc4cd097dd6560f3b991825cb64994e06c6cd9c4b6d4"
+    }
+  ]
+}

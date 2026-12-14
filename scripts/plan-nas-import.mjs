@@ -1,0 +1,11 @@
+import {readFile,writeFile,mkdir,stat} from 'node:fs/promises';
+import {resolve,relative,isAbsolute,dirname} from 'node:path';
+import {planNasSnapshot} from '../dist/adapters/nas-snapshot.js';
+const input=process.argv[2],output=resolve(process.argv[3]||'.local/nas-import-plan.json');
+if(!input||!input.toLowerCase().endsWith('.json'))throw Error('Usage: npm run import:plan -- <metadata.json> [.local/output.json]');
+const diff=relative(resolve('.local'),output);
+if(diff.startsWith('..')||isAbsolute(diff))throw Error('Output must remain inside this project .local directory');
+if((await stat(input)).size>32*1024*1024)throw Error('Metadata snapshot exceeds 32 MiB');
+const plan=planNasSnapshot(JSON.parse(await readFile(input,'utf8')));
+await mkdir(dirname(output),{recursive:true,mode:0o700});await writeFile(output,JSON.stringify(plan,null,2),{mode:0o600});
+console.log(JSON.stringify({mode:plan.mode,records:plan.records,candidates:plan.candidates.length,duplicates:plan.duplicates,skipped:plan.skipped,romsRead:0,databaseWrites:0}));

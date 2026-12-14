@@ -1,0 +1,78 @@
+name: apiroms-server
+services:
+  mongo:
+    image: mongo:8.0@sha256:9441accde1ef1963cd2c03f8b375d0e68fd0eec1ee087fb5735a4a688023e4f4
+    restart: unless-stopped
+    command: [mongod, --wiredTigerCacheSizeGB, '0.25', --bind_ip_all]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME_FILE: /run/secrets/mongo_root_user
+      MONGO_INITDB_ROOT_PASSWORD_FILE: /run/secrets/mongo_root_password
+    secrets: [mongo_root_user, mongo_root_password, mongo_app_password]
+    volumes:
+      - ../apiroms-data/mongo:/data/db
+      - ../apiroms-data/backups:/backups:ro
+      - ./deploy/mongo-init.cjs:/docker-entrypoint-initdb.d/01-apiroms.js:ro
+    mem_limit: 768m
+    pids_limit: 128
+    networks: [private]
+    healthcheck:
+      test: [CMD, mongosh, --quiet, --eval, 'quit(db.adminCommand({ping:1}).ok ? 0 : 1)']
+      interval: 5s
+      timeout: 5s
+      retries: 24
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      mongo: {condition: service_healthy}
+    ports: ['100.84.14.87:18861:8080']
+    environment:
+      MONGODB_URI_FILE: /run/secrets/mongo_uri
+      ADMIN_API_KEY_FILE: /run/secrets/api_admin_key
+      DEVICE_API_KEY_FILE: /run/secrets/api_device_key
+      MONGO_DB: apiroms_lab
+      CATALOG_WEB_ORIGIN: http://100.84.14.87:18861
+      DOWNLOADS_ROOT: /downloads
+      NAS_MANIFEST_FILE: /run/secrets/nas_sources
+      NAS_HOST: 192.168.1.104
+      RCLONE_CONFIG_FILE: /private/rclone/rclone.conf
+      CONSOLE_SOURCES_FILE: /run/secrets/console_sources
+      GDRIVE_MANIFEST_FILE: /run/secrets/gdrive_sources
+      CATALOG_MEDIA_ROOT: /catalog-media
+      METADATA_PROVIDER_CACHE: /provider-cache
+      MANUAL_COVERS_ROOT: /manual-covers
+      DOWNLOAD_LIMIT_BYTES: '1073741824'
+      DOWNLOAD_RESERVE_BYTES: '2147483648'
+      DOWNLOAD_MAX_FILE_BYTES: '268435456'
+    secrets: [mongo_uri, api_admin_key, api_device_key, nas_sources, console_sources, gdrive_sources]
+    volumes:
+      - ../apiroms-data/downloads:/downloads
+      - ../apiroms-data/rclone:/private/rclone
+      - ../apiroms-data/catalog-media:/catalog-media:ro
+      - ../apiroms-data/provider-cache:/provider-cache
+      - ../apiroms-data/provider-indices:/provider-indices:ro
+      - ../apiroms-data/manual-covers:/manual-covers
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    pids_limit: 96
+    networks: [private]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:8080/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+networks:
+  private:
+secrets:
+  mongo_root_user: {file: ../apiroms-data/secrets/mongo-root-user}
+  mongo_root_password: {file: ../apiroms-data/secrets/mongo-root-password}
+  mongo_app_password: {file: ../apiroms-data/secrets/mongo-app-password}
+  mongo_uri: {file: ../apiroms-data/secrets/mongo-uri}
+  api_admin_key: {file: ../apiroms-data/secrets/api-admin-key}
+  api_device_key: {file: ../apiroms-data/secrets/api-device-key}
+  nas_sources: {file: ../apiroms-data/secrets/nas-sources.json}
+  console_sources: {file: ../apiroms-data/secrets/console-sources.json}
+  gdrive_sources: {file: ../apiroms-data/secrets/gdrive-sources.json}

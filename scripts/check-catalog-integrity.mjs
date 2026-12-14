@@ -1,0 +1,13 @@
+import {readFile,writeFile} from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {importId} from '../dist/adapters/nas-import.js';
+const plan=JSON.parse(await readFile('.local/nas-import-plan.json','utf8'));
+const owner='00000000-0000-4000-8000-000000000001';
+const hash=rows=>createHash('sha256').update(rows.sort().join('\n')).digest('hex');
+const expected=hash(plan.candidates.map(c=>c.legacyId+':'+importId(owner,'artifacts',c.legacyId)));
+const code=`import {MongoClient} from 'mongodb';import {configuration} from './dist/config.js';import {createHash} from 'node:crypto';const c=await configuration();const m=new MongoClient(c.uri);try{await m.connect();const db=m.db(c.dbName);const rows=await db.collection('legacyAliases').find({ownerId:c.ownerId,namespace:'nas-file-v1'}).toArray();const aliasDigest=createHash('sha256').update(rows.map(r=>r.value+':'+r.entityId).sort().join('\\n')).digest('hex');const counts={};for(const name of ['platforms','games','releases','variants','artifacts','legacyAliases'])counts[name]=await db.collection(name).countDocuments({ownerId:c.ownerId});console.log(JSON.stringify({counts,aliasDigest}));}finally{await m.close();}`;
+const report=JSON.parse(execFileSync('docker',['compose','-p','apiroms-lab','exec','-T','api','node','--input-type=module','-e',code],{encoding:'utf8'}));
+if(report.aliasDigest!==expected||report.counts.artifacts!==plan.candidates.length)throw Error('Catalog identity changed');
+await writeFile('.local/catalog-after-downloads.json',JSON.stringify({...report,identifiersPreserved:true},null,2),{mode:0o600});
+console.log(JSON.stringify({...report,identifiersPreserved:true}));

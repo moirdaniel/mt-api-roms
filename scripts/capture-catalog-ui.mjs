@@ -1,0 +1,6 @@
+import {readFile} from 'node:fs/promises';import {createRequire} from 'node:module';
+const {chromium}=createRequire('/home/dmoir/apiroms-data/tools/package.json')('playwright');
+const root='/home/dmoir/apiroms-data',base='http://100.84.14.87:18861',tag=process.argv[2]??'before';if(!['before','after'].includes(tag))throw Error('Invalid capture tag');
+const key=(await readFile(root+'/secrets/api-device-key','utf8')).trim(),headers={Authorization:'Bearer '+key,'Content-Type':'application/json',Origin:base};
+const response=await fetch(base+'/api/v1/catalog/access',{method:'POST',headers,body:'{}'});if(!response.ok)throw Error('Access unavailable');const grant=await response.json();
+const browser=await chromium.launch({headless:true,args:['--no-sandbox']});try{const page=await browser.newPage({viewport:{width:1440,height:1000}});await page.goto(base+grant.url);await page.locator('.console-card').first().waitFor();await page.screenshot({path:root+'/logs/ui-'+tag+'-home.png'});await page.locator('#catalog').click();await page.locator('.game-card').first().waitFor({timeout:30000});await page.screenshot({path:root+'/logs/ui-'+tag+'-catalog.png'});console.log('Captured '+tag+' UI on Acer');}finally{await browser.close();}

@@ -1,0 +1,9 @@
+[Unit]
+Description=Review apiRoms covers every 12 hours
+[Timer]
+OnCalendar=*-*-* 00,12:15:00
+Persistent=true
+RandomizedDelaySec=300
+Unit=apiroms-covers.service
+[Install]
+WantedBy=timers.target

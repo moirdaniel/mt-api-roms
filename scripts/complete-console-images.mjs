@@ -1,0 +1,7 @@
+import {readFile,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+const root=new URL('../web/hardware/',import.meta.url),manifest=JSON.parse(await readFile(new URL('sources.json',root),'utf8'));
+const revision=manifest.revision;
+const requests=[{name:'atarilynx',url:`https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/${revision}/art/consoles/atarilynx.png`},{name:'virtualboy',url:`https://raw.githubusercontent.com/fabricecaruso/es-theme-carbon/${revision}/art/consoles/virtualboy.png`},{name:'switch2',url:'https://upload.wikimedia.org/wikipedia/commons/8/89/Nintendo_Switch_2_console_in_handheld_mode.png',page:'https://commons.wikimedia.org/wiki/File:Nintendo_Switch_2_console_in_handheld_mode.png',author:'AOMAF2024',license:'CC0-1.0'}];
+for(const entry of requests){const r=await fetch(entry.url);if(!r.ok)throw Error('Image HTTP '+r.status);const b=Buffer.from(await r.arrayBuffer());if(b.length>4000000||!b.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))throw Error('Invalid PNG');await writeFile(new URL(entry.name+'.png',root),b);manifest.items=manifest.items.filter(x=>x.name!==entry.name);manifest.items.push({...entry,byteSize:b.length,sha256:createHash('sha256').update(b).digest('hex')});}
+await writeFile(new URL('sources.json',root),JSON.stringify(manifest,null,2));console.log('Three verified hardware images added; original assets retained.');

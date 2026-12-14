@@ -1,0 +1,8 @@
+[Unit]
+Description=Check apiRoms metadata recovery every 30 minutes
+[Timer]
+OnBootSec=5min
+OnUnitInactiveSec=30min
+Unit=apiroms-recovery.service
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {parseArcadeDat,arcadeCoverMatch} from './lib/arcade-dat.mjs';
+const data='clrmamepro ( name "FBNeo" )\ngame ( name "Metal Slug (World)" rom ( name mslug.zip size 12 crc abcd ) )\ngame ( name "One" rom ( name dup.zip ) )\ngame ( name "Two" rom ( name dup.zip ) )\ngame ( name "Unsafe" rom ( name ../bad.zip ) )';
+const names=parseArcadeDat(data);assert.equal(names.get('mslug.zip'),'Metal Slug (World)');assert.equal(names.has('dup.zip'),false);assert.equal(names.has('../bad.zip'),false);
+assert.throws(()=>parseArcadeDat('game ( name "Unclosed'),/DAT/);assert.throws(()=>parseArcadeDat('game ( name "x"'),/DAT/);
+const mapping={source:{sha256:'a'.repeat(64)},names},c={platformCandidate:'FbNEO',format:'zip',filename:'mslug.zip'};
+const matcher=name=>name==='Metal Slug (World).zip'?{entry:{path:'Named_Boxarts/Metal Slug (World).png'},evidence:'exact-filename'}:null;
+const match=arcadeCoverMatch(c,matcher,mapping);assert.equal(match.matchedTitle,'Metal Slug (World)');assert.equal(match.referenceOnly,true);
+assert.equal(arcadeCoverMatch({...c,filename:'mslug.nv'},matcher,mapping),null);
+assert.equal(arcadeCoverMatch({...c,platformCandidate:'NES'},matcher,mapping),null);
+assert.equal(arcadeCoverMatch({...c,filename:'unknown.zip'},matcher,mapping),null);
+console.log('Structured DAT parser, ambiguous identities, unsafe names and exact arcade mapping passed');

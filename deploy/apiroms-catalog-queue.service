@@ -1,0 +1,13 @@
+[Unit]
+Description=apiRoms bounded catalog metadata queue
+
+[Service]
+Type=simple
+WorkingDirectory=/home/dmoir/apiroms-server
+ExecStart=/usr/bin/node scripts/continue-catalog.mjs
+MemoryMax=512M
+CPUQuota=40%
+UMask=0077
+
+[Install]
+WantedBy=default.target

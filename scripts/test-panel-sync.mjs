@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+const {chromium}=createRequire('/home/dmoir/apiroms-data/tools/package.json')('playwright');
+const root='/home/dmoir/apiroms-data',base='http://100.84.14.87:18861',key=(await readFile(root+'/secrets/api-device-key','utf8')).trim();
+const headers={Authorization:'Bearer '+key,'Content-Type':'application/json',Origin:base};
+const access=await fetch(base+'/api/v1/catalog/access',{method:'POST',headers,body:'{}'});assert.equal(access.status,200);const grant=await access.json();
+const summary=await(await fetch(base+'/api/v1/catalog/summary',{headers})).json();
+const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+try{
+ const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(base+grant.url);await page.locator('.console-card').first().waitFor();
+ await page.locator('#activity-nav').click();
+ const displayed=(await page.locator('#metadata-progress summary').textContent()).match(/([\d.]+) portadas/);assert.ok(displayed);assert.ok(Number(displayed[1].replaceAll('.',''))>=summary.covered);
+ assert.equal(await page.getByRole('button',{name:'Sega Mega Drive / Genesis: ver juegos con portada',exact:true}).count(),1);
+ await page.screenshot({path:root+'/logs/panel-sync-progress.png',fullPage:true});
+ await page.locator('#metadata-progress summary').click();
+ await page.locator('#catalog').click();await page.locator('.game-card').first().waitFor();
+ await page.locator('#filter-toggle').click();await page.locator('#catalog-mode').selectOption('files');await page.waitForFunction(()=>document.querySelector('#count').textContent.includes('archivos'));
+ const response=page.waitForResponse(r=>r.url().includes('/api/v1/catalog?')&&r.url().includes('metadata=described'));
+ await page.locator('#metadata-filter').selectOption('described');const data=await(await response).json();assert.ok(data.total>=summary.described);assert.ok(data.items.every(i=>!!i.description));
+ await page.waitForFunction(n=>document.getElementById('count').textContent===Number(n).toLocaleString('es-CL')+' archivos',data.total);
+ await page.locator('.game-card').first().click();await page.locator('#detail[open]').waitFor();assert.equal(await page.locator('.description.pending').count(),0);assert.equal(await page.locator('.description-source a').count(),1);
+ await page.screenshot({path:root+'/logs/panel-sync-description.png'});await page.locator('#close').click();
+ let libraryRefreshes=0;page.on('request',r=>{if(r.url().includes('/api/v1/catalog?'))libraryRefreshes++;});
+ let summaries=0;
+ await page.route('**/api/v1/catalog/summary',async route=>{const r=await route.fetch(),j=await r.json();j.described+=1;summaries++;await route.fulfill({response:r,json:j});});
+ await page.waitForTimeout(11500);assert.ok(summaries>0);assert.ok(libraryRefreshes>0,'Visible catalog must refresh when progress changes');await page.unrouteAll({behavior:'wait'});
+ await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ await page.screenshot({path:root+'/logs/panel-sync-mobile.png',fullPage:true});
+ await page.locator('#back').click();await page.locator('#activity-nav').click();
+ await page.getByRole('button',{name:'Nintendo 64: ver juegos con descripción',exact:true}).click();assert.equal(await page.locator('#metadata-filter').inputValue(),'described');
+ await page.waitForFunction(()=>document.getElementById('title').textContent==='Nintendo 64');assert.deepEqual(errors,[]);
+ await page.goto(base+'/catalog/?metadata=described');await page.locator('.game-card').first().waitFor();
+ assert.equal(await page.locator('#metadata-filter').inputValue(),'described');assert.ok((await page.locator('footer').textContent()).includes('0.8.1'));
+ const report={at:new Date().toISOString(),apiCovered:summary.covered,apiDescribed:summary.described,filteredDescriptions:data.total,realSourceLink:true,autoRefresh:true,mobileOverflow:false,consoleProgressLinks:true,errors};
+ await writeFile(root+'/logs/panel-sync-verification.json',JSON.stringify(report,null,2),{mode:0o600});console.log(JSON.stringify(report));
+}finally{await browser.close();}

@@ -1,0 +1,7 @@
+import assert from 'node:assert/strict';import {readFile,writeFile} from 'node:fs/promises';
+const root='/home/dmoir/apiroms-data/',read=async path=>JSON.parse(await readFile(root+path,'utf8'));
+const before=await read('backups/metadata-before-task-isolation.json'),now=await read('catalog-media/metadata.json'),coversBefore=await read('backups/covers-before-task-isolation.json'),covers=await read('catalog-media/manifest.json'),queue=await read('catalog-media/queue.json');
+assert.deepEqual(now.items,before.items);const map=new Map(covers.items.map(c=>[c.alias,c]));for(const item of coversBefore.items)assert.deepEqual(map.get(item.alias),item);
+assert.ok(covers.items.length>coversBefore.items.length);assert.ok(queue.batch>=2);assert.equal(queue.phase,'running');assert.equal(now.progress.descriptionQueries,0);assert.equal(now.taskPauses.descriptions.apiCode,'maxlag');
+for(const [old,file]of [['wikimedia-before-covers-only.json','wikimedia-last-request.json'],['cooldown-before-covers-only.json','wikimedia-cooldown.json']])assert.equal(await readFile(root+'backups/'+old,'utf8'),await readFile(root+'provider-cache/'+file,'utf8'));
+const report={at:new Date().toISOString(),batch:queue.batch,originalCoversPreserved:coversBefore.items.length,descriptionsPreserved:before.items.length,newCovers:covers.items.length-coversBefore.items.length,noWikidataRequests:true,cooldownPreserved:true};await writeFile(root+'logs/task-isolation-verification.json',JSON.stringify(report,null,2),{mode:0o600});console.log(JSON.stringify(report));

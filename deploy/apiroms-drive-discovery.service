@@ -1,0 +1,12 @@
+[Unit]
+Description=apiRoms read-only Drive discovery
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/dmoir/apiroms-server
+ExecStart=/usr/bin/node scripts/run-discovery.mjs
+TimeoutStartSec=90min
+MemoryMax=256M
+CPUQuota=30%
+UMask=0077
