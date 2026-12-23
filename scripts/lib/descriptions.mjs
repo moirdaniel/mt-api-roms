@@ -6,9 +6,10 @@ Object.assign(names,reviewedDescriptionNames);
 export const descriptionPlatformNames=names;
 const canonical={nes:{id:'Q172742',names:['Nintendo Entertainment System']},snes:{id:'Q183259',names:['Super Nintendo Entertainment System']},gc:{id:'Q182172',names:['Nintendo GameCube','GameCube']},wii:{id:'Q8079',names:['Wii','Nintendo Wii']},megadrive:{id:'Q10676',names:['Sega Genesis/Mega Drive','Sega Genesis','Mega Drive']},mastersystem:{id:'Q209868',names:['Sega Master System','Master System']},ps2:{id:'Q10680',names:['PlayStation 2']}};
 const wiki=params=>'https://www.wikidata.org/w/api.php?'+new URLSearchParams({format:'json',...params});
-export function createDescriber(request){
+export function createDescriber(request,{wikipedia=true,wikidata=true}={}){
  const platforms=new Map(),cache=new Map();
  return async function describe(title,key){
+  if(!wikidata)return null;
   const cacheKey=key+':'+titleKey(title);if(cache.has(cacheKey))return cache.get(cacheKey);if(!names[key])return null;
   if(!platforms.has(key)){
    const expected=canonical[key];
@@ -22,7 +23,7 @@ export function createDescriber(request){
   const entity=uniqueEntity(Object.values(data.entities??{}),title,platformId);if(!entity){cache.set(cacheKey,null);return null;}
   let description=entity.descriptions?.es?.value??entity.descriptions?.en?.value,language=entity.descriptions?.es?'es':'en',sourceUrl='https://www.wikidata.org/wiki/'+entity.id,provider='Wikidata',license='CC0-1.0',revision=null;
   const link=entity.sitelinks?.eswiki??entity.sitelinks?.enwiki;
-  if(link){const lang=entity.sitelinks.eswiki?'es':'en';let summary;
+  if(link&&wikipedia){const lang=entity.sitelinks.eswiki?'es':'en';let summary;
    try{summary=await request(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(link.title)}`);}catch(e){if(e.message!=='provider_unavailable'||![404,410].includes(e.httpStatus))throw e;}
    if(summary?.wikibase_item===entity.id&&summary.type==='standard'&&typeof summary.extract==='string'&&summary.extract.length<8000){description=summary.extract;language=lang;sourceUrl=`https://${lang}.wikipedia.org/wiki/${encodeURIComponent(link.title)}`;provider='Wikipedia';license='CC-BY-SA-4.0';revision=summary.revision??null;}
   }

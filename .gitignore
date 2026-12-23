@@ -23,3 +23,6 @@ client_secret*.json
 *credentials*.json
 web/hardware/*.png
 web/consoles.png
+web/vendor/n64/
+web/vendor/nds/
+web/vendor/retro/

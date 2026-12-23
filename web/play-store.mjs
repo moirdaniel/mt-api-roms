@@ -1,0 +1,4 @@
+let pending;
+function database(){return pending??=new Promise((resolve,reject)=>{const request=indexedDB.open('apiroms-player',1);request.onupgradeneeded=()=>request.result.createObjectStore('saves');request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(Error('No se pudo abrir el almacenamiento de partidas.'));});}
+export async function readSave(key){const db=await database();return new Promise((resolve,reject)=>{const tx=db.transaction('saves','readonly'),r=tx.objectStore('saves').get(key);r.onsuccess=()=>resolve(r.result??null);r.onerror=()=>reject(Error('No se pudo leer la partida.'));});}
+export async function writeSave(key,value){const db=await database();return new Promise((resolve,reject)=>{const tx=db.transaction('saves','readwrite');tx.objectStore('saves').put(value,key);tx.oncomplete=()=>resolve();tx.onerror=tx.onabort=()=>reject(Error('No se pudo guardar: revisa el espacio del navegador y exporta tu partida.'));});}

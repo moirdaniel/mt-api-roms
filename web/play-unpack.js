@@ -1,0 +1,3 @@
+'use strict';
+importScripts('/catalog/vendor/fflate.js');
+onmessage=event=>{try{const data=new Uint8Array(event.data);if(data.length>8*1024*1024)throw Error('Archivo demasiado grande.');let candidates=0;const files=fflate.unzipSync(data,{filter:f=>{if(!/\.nes$/i.test(f.name))return false;candidates++;if(f.originalSize>4*1024*1024)throw Error('ROM demasiado grande.');return true;}});if(candidates!==1)throw Error('El ZIP debe contener una sola ROM .nes. Selecciona una version sin comprimir.');const bytes=Object.values(files)[0];if(!bytes||bytes.length>4*1024*1024)throw Error('ROM demasiado grande.');postMessage({bytes:bytes.buffer},[bytes.buffer]);}catch(e){postMessage({error:e.message||'No se pudo abrir el ZIP.'});}};

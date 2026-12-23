@@ -10,6 +10,7 @@ import {rcloneReader} from './downloads/rclone-reader.js';
 import {providerOf} from './downloads/source.js';
 import type {Cover} from './catalog/service.js';
 import type {FileLayout} from './catalog/organization.js';
+import {readRomLinks} from './catalog/rom-links.js';
 const config=await configuration();
 const client=new MongoClient(config.uri,{maxPoolSize:5,minPoolSize:0,serverSelectionTimeoutMS:5000,connectTimeoutMS:5000});
 let downloads:DownloadManager|undefined;
@@ -40,7 +41,8 @@ try{
       const settings=parseConsoleSources(JSON.parse(await readFile(process.env.CONSOLE_SOURCES_FILE!,'utf8'))),sources=enabledDriveSources(JSON.parse(await readFile(file,'utf8')),settings);
       downloads!.extendSources(sources);stamp=current;
     }catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')console.error('Discovery source refresh rejected; current sources preserved');}finally{refreshing=false;}};
-    await refreshDiscovery();discoveryRefresh=setInterval(()=>void refreshDiscovery(),15000);discoveryRefresh.unref();
+    const refreshAll=async()=>{try{if(process.env.PROVIDER_SETTINGS_ROOT)downloads!.setSourceLinks(await readRomLinks(process.env.PROVIDER_SETTINGS_ROOT));}catch{console.error('ROM source observations rejected; previous state retained');}await refreshDiscovery();};
+    await refreshAll();discoveryRefresh=setInterval(()=>void refreshAll(),15000);discoveryRefresh.unref();
   }
   await downloads?.start();
   app.addHook('onClose',async()=>{if(discoveryRefresh)clearInterval(discoveryRefresh);await downloads?.close();await client.close();});

@@ -1,0 +1,15 @@
+import {readFile,writeFile,mkdir} from 'node:fs/promises';import {execFileSync} from 'node:child_process';
+if(process.cwd()!=='/home/dmoir/apiroms-server')throw Error('Acer only');
+let text='';for await(const chunk of process.stdin)text+=chunk;const input=JSON.parse(text);
+if(input.host!=='api-roms.moir.cl'||typeof input.token!=='string'||input.token.length<50)throw Error('Invalid deployment');
+const root='/home/dmoir/apiroms-data/public-access';await mkdir(root,{recursive:true,mode:0o700});
+await writeFile(root+'/tunnel-token',input.token,{mode:0o600});
+const inspect=name=>JSON.parse(execFileSync('docker',['inspect',name],{encoding:'utf8'}))[0];
+const api=inspect('apiroms-server-api-1'),tunnel=inspect('bookorbit-cloudflare-tunnel-1');
+const uid=execFileSync('id',['-u'],{encoding:'utf8'}).trim(),gid=execFileSync('id',['-g'],{encoding:'utf8'}).trim();
+const common={restart:'unless-stopped',read_only:true,cap_drop:['ALL'],security_opt:['no-new-privileges:true'],user:uid+':'+gid,pids_limit:64,logging:{driver:'json-file',options:{'max-size':'5m','max-file':'2'}}};
+const compose={services:{gateway:{...common,image:api.Image,command:['node','/gateway/public-gateway.mjs'],environment:{APIROMS_PUBLIC_GATEWAY:'1'},volumes:['/home/dmoir/apiroms-server/deploy/public-gateway.mjs:/gateway/public-gateway.mjs:ro'],networks:['edge','api'],mem_limit:'96m',cpus:0.25},tunnel:{...common,image:tunnel.Image,command:['tunnel','--no-autoupdate','--protocol','http2','run','--token-file','/run/secrets/tunnel-token'],volumes:[root+'/tunnel-token:/run/secrets/tunnel-token:ro'],networks:['edge'],mem_limit:'128m',cpus:0.25}},networks:{edge:{},api:{external:true,name:'apiroms-server_private'}}};
+await writeFile(root+'/compose.json',JSON.stringify(compose,null,2),{mode:0o600});
+execFileSync('docker',['compose','-p','apiroms-public','-f',root+'/compose.json','config','--quiet']);
+execFileSync('docker',['compose','-p','apiroms-public','-f',root+'/compose.json','up','-d'],{stdio:'inherit'});
+await writeFile(root+'/resources.json',JSON.stringify({...input,token:undefined},null,2),{mode:0o600});console.log(JSON.stringify({gatewayStarted:true,publishedPorts:0,apiRestarted:false}));

@@ -1,0 +1,12 @@
+[Unit]
+Description=Generate bounded WebP derivatives without changing original apiRoms covers
+[Service]
+Type=oneshot
+WorkingDirectory=/home/dmoir/apiroms-server
+ExecStart=/usr/bin/node scripts/optimize-covers.mjs
+MemoryMax=256M
+CPUQuota=25%
+Nice=15
+IOSchedulingClass=idle
+TimeoutStartSec=3h
+UMask=0077

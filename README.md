@@ -2,6 +2,13 @@
 
 Repositorio de codigo: https://github.com/moirdaniel/mt-api-roms
 
+## Continuidad y siguiente fase
+
+Estado comprobado y alertas: [punto de continuidad](docs/ESTADO-GUARDADO.md).
+Plan de consolidacion: [plan maestro](tasks/plan.md) y [backlog](tasks/todo.md).
+Delegacion acotada: [encargo para Hermes](docs/HERMES-ENCARGO.md).
+Estos documentos distinguen implementacion, pruebas, pendientes y datos no respaldados.
+
 ## Operacion actual en Acer
 
 El despliegue persistente utiliza `compose.server.yml`. El laboratorio local

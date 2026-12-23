@@ -1,0 +1,11 @@
+[Unit]
+Description=apiRoms additive GameTDB descriptions
+[Service]
+Type=oneshot
+WorkingDirectory=/home/dmoir/apiroms-server
+ExecStart=/usr/bin/python3 scripts/prepare-gametdb-descriptions.py
+ExecStart=/usr/bin/node scripts/import-gametdb-descriptions.mjs
+MemoryMax=384M
+CPUQuota=20%
+TimeoutStartSec=5min
+UMask=0077

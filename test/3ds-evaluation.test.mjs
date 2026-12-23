@@ -1,0 +1,4 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {assess3ds} from '../scripts/lib/3ds-evaluation.mjs';
+const good=()=>({initialized:true,loaded:true,nonblank:true,keyboardDispatched:true,virtualPadForwarded:true,saveStatus:'Saved slot 1',loadStateStatus:'Loaded slot 1',performanceSamples:Array(6).fill('60 game FPS | 60 display FPS | 100% speed'),errors:[]});
+test('3DS never qualifies on initialization alone',()=>assert.equal(assess3ds({initialized:true}).qualified,false));
+test('3DS requires sustained performance, input and both state operations',()=>{assert.equal(assess3ds(good()).qualified,true);for(const patch of [{performanceSamples:['16 game FPS | 13 display FPS | 27% speed']},{loadStateStatus:undefined},{nonblank:false},{virtualPadForwarded:false},{errors:['trap']}])assert.equal(assess3ds({...good(),...patch}).qualified,false);});

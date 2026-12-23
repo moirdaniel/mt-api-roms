@@ -4,6 +4,8 @@ import {resolveCoverImage} from './cover-image.mjs';
 import {loadArcadeNames,arcadeCoverMatch} from './arcade-dat.mjs';
 import {reviewedMetadataKey,reviewedRepositoryByKey} from './reviewed-metadata.mjs';
 import {psxCoverReference} from './psx-cover-reference.mjs';
+import {reviewedSmallGap} from './reviewed-small-gaps.mjs';
+import {approvedX68000Match} from './x68000-review.mjs';
 function coverIdentity(filename,format,key){
  let name=filename;if(format&&name.toLowerCase().endsWith('.'+format.toLowerCase()))name=name.slice(0,-format.length-1);
  let invalid=false;const regions=new Set();let idRegion=null;
@@ -62,17 +64,18 @@ export function exactCover(entries,filename,format){
  const same=entries.filter(e=>{const candidateRegion=region(e.path);if(expectedRegion&&candidateRegion&&expectedRegion!==candidateRegion)return false;const c=cleanTitle(e.path.split('/').at(-1).replace(/\.png$/i,''));return c&&titleKey(c)===titleKey(clean);});
  return same.length===1?same[0]:null;
 }
-export async function* missingCovers(candidates,existing,request,{limit=12,indexRoot='.local/provider-indices',fallbackRoot='/home/dmoir/aurora-artwork-worker/output/real-catalog/provider'}={}){
+export async function* missingCovers(candidates,existing,request,{limit=12,indexRoot='.local/provider-indices',fallbackRoot='/home/dmoir/aurora-artwork-worker/output/real-catalog/provider',smallestFirst=false}={}){
+ let x68000Approval;try{x68000Approval=JSON.parse(await readFile('.local/reviews/x68000-approved.json','utf8'));}catch(e){if(e.code!=='ENOENT')throw e;}
  const cache=new Map(),queues=new Map(),arcadeNames=await loadArcadeNames(),mameNames=await loadArcadeNames('.local/provider-indices/mame-names.json','https://raw.githubusercontent.com/libretro/libretro-database/master/metadat/mame/MAME.dat');let found=0;
  for(const c of candidates){if(existing.has(c.legacyId))continue;
   const repo=coverRepository(c.platformCandidate);if(!repo)continue;
   if(!cache.has(repo)){
    try{let bytes;try{bytes=await readFile(indexRoot+'/'+repo+'.json','utf8');}catch(e){if(e.code!=='ENOENT')throw e;bytes=await readFile(fallbackRoot+'/'+repo+'.json','utf8');}const j=JSON.parse(bytes);if(j.truncated||!/^[a-f0-9]{40}$/.test(j.sha))throw Error('Incomplete source index');const entries=j.tree.filter(e=>e.type==='blob'&&e.mode==='100644'&&/^Named_Boxarts\/[^/]+\.png$/i.test(e.path)&&e.size<8*1024*1024);cache.set(repo,{revision:j.sha,entries:new Map(entries.map(e=>[e.path,e])),match:createCoverMatcher(entries)});}catch{cache.set(repo,null);}
   }
-  const index=cache.get(repo);if(!index)continue;const key=coverPlatformKey(c.platformCandidate)??reviewedMetadataKey(c.platformCandidate);const match=index.match(c.filename,c.format,key)??arcadeCoverMatch(c,index.match,arcadeNames)??arcadeCoverMatch(c,index.match,mameNames,'mame')??psxCoverReference(c,index.match);if(!match)continue;
+  const index=cache.get(repo);if(!index)continue;const key=coverPlatformKey(c.platformCandidate)??reviewedMetadataKey(c.platformCandidate);const match=index.match(c.filename,c.format,key)??arcadeCoverMatch(c,index.match,arcadeNames)??arcadeCoverMatch(c,index.match,mameNames,'mame')??psxCoverReference(c,index.match)??reviewedSmallGap(c,index.match,index.entries)??approvedX68000Match(c,index,x68000Approval);if(!match)continue;
   if(!queues.has(key))queues.set(key,[]);queues.get(key).push({c,index,match,repo});
  }
- while(found<limit){const focus=['nes','snes','gc','wii'].filter(k=>queues.get(k)?.length),keys=focus.length?focus:[...queues.keys()].filter(k=>queues.get(k).length);if(!keys.length)break;
+ while(found<limit){const focus=['nes','snes','gc','wii'].filter(k=>queues.get(k)?.length),keys=smallestFirst?[...queues.keys()].filter(k=>queues.get(k).length):focus.length?focus:[...queues.keys()].filter(k=>queues.get(k).length);if(!keys.length)break;
  for(const key of keys){if(found>=limit)break;const {c,index,match,repo}=queues.get(key).shift(),entry=match.entry;
   const sourceUrl=path=>`https://raw.githubusercontent.com/libretro-thumbnails/${repo}/${index.revision}/${path.split('/').map(encodeURIComponent).join('/')}`;
   const resolved=await resolveCoverImage(entry,index.entries,e=>request(sourceUrl(e.path),{binary:true}));if(!resolved)continue;

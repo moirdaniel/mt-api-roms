@@ -1,0 +1,12 @@
+[Unit]
+Description=Verified deduplicated apiRoms backup on Acer
+[Service]
+Type=oneshot
+WorkingDirectory=/home/dmoir/apiroms-server
+ExecStart=/usr/bin/python3 scripts/backup-apiroms.py
+MemoryMax=256M
+CPUQuota=30%
+Nice=15
+IOSchedulingClass=idle
+TimeoutStartSec=2h
+UMask=0077

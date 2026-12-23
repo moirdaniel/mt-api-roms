@@ -39,6 +39,7 @@ services:
       CONSOLE_SOURCES_FILE: /run/secrets/console_sources
       GDRIVE_MANIFEST_FILE: /run/secrets/gdrive_sources
       CATALOG_MEDIA_ROOT: /catalog-media
+      PROVIDER_SETTINGS_ROOT: /provider-settings
       METADATA_PROVIDER_CACHE: /provider-cache
       MANUAL_COVERS_ROOT: /manual-covers
       DOWNLOAD_LIMIT_BYTES: '1073741824'
@@ -52,6 +53,7 @@ services:
       - ../apiroms-data/provider-cache:/provider-cache
       - ../apiroms-data/provider-indices:/provider-indices:ro
       - ../apiroms-data/manual-covers:/manual-covers
+      - ../apiroms-data/provider-settings:/provider-settings
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]

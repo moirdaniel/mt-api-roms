@@ -1,0 +1,5 @@
+export const SNES_CORE_VERSION='snes9x-wasm-0.3.1',MAX_DOWNLOAD=16*1024*1024,MAX_ROM=12*1024*1024;
+export function isSnes(f){return /(?:\bSNES\b|Super Nintendo|Super Famicom)/i.test(f.platform?.name??'')&&['sfc','smc','fig','swc','zip'].includes(f.format)&&f.byteSize>0&&(f.format==='zip'||f.byteSize>=32768)&&f.byteSize<=MAX_DOWNLOAD;}
+export function validateRom(bytes){if(!(bytes instanceof Uint8Array)||bytes.length<32768||bytes.length>MAX_ROM||![0,512].includes(bytes.length%1024))throw Error('El archivo no es un cartucho SNES compatible.');return bytes;}
+export function slotKey(sha,slot){if(!/^[a-f0-9]{64}$/.test(sha)||!['auto','1','2','3'].includes(String(slot)))throw Error('Guardado SNES no valido.');return 'snes:'+sha+':'+slot;}
+export function validateSave(value,sha){if(!value||value.format!=='apiroms-snes-save'||value.version!==1||value.core!==SNES_CORE_VERSION||value.romSha256!==sha||!(value.data instanceof Uint8Array)||!value.data.length||value.data.length>8*1024*1024)throw Error('El guardado no corresponde a esta ROM SNES o version del motor.');return value;}

@@ -1,0 +1,4 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import vm from 'node:vm';import {zipSync,unzipSync} from 'fflate';
+const code=await readFile(new URL('../web/retro-archive.js',import.meta.url),'utf8');
+function inspect(bytes,maxExpanded=1024){let answer;const context=vm.createContext({importScripts(){},fflate:{unzipSync},postMessage(value){answer=value;}});vm.runInContext(code,context);context.onmessage({data:{bytes,maxExpanded}});return answer;}
+test('retro ZIP inspection reads metadata without extracting and rejects unsafe paths',()=>{const good=zipSync({'game.gg':new Uint8Array(12)});assert.equal(inspect(good).ok,true);assert.match(inspect(zipSync({'../game.gg':new Uint8Array(12)})).error,/limites/);assert.match(inspect(good,4).error,/limites/);assert.match(inspect(good,0).error,/Limite/);});

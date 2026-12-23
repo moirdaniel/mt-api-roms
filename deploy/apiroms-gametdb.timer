@@ -1,0 +1,8 @@
+[Unit]
+Description=Daily GameTDB metadata review
+[Timer]
+OnBootSec=15min
+OnUnitInactiveSec=24h
+Unit=apiroms-gametdb.service
+[Install]
+WantedBy=timers.target

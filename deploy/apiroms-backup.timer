@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily verified apiRoms backup
+[Timer]
+OnCalendar=*-*-* 04:15:00 America/Santiago
+Persistent=true
+RandomizedDelaySec=300
+Unit=apiroms-backup.service
+[Install]
+WantedBy=timers.target

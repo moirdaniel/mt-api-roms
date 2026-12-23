@@ -9,6 +9,8 @@ import {filenameLanguages} from './metadata.js';
 import {isSega16,type FileLayout} from './organization.js';
 import {groupCatalogRows,type CatalogEdit} from './grouping.js';
 import {indexedCatalogRows} from './read-index.js';
+import {readRomLinks} from './rom-links.js';
+import {coverVariant} from './cover-variants.js';
 
 export interface Cover {alias:string;artifactId:string;sha256:string;byteSize:number;provider:string;attribution:string}
 interface Description {artifactId:string;description:string;language:string;sourceUrl:string;provider:string;license:string;revision?:string;retrievedAt:string;entityId:string;matchEvidence:string}
@@ -20,6 +22,7 @@ export class CatalogService {
  private recovery:Record<string,unknown>|null=null;
  private automaticTitles=new Map<string,string>();private titleProgress:Record<string,unknown>|null=null;
  private primaryCovers:Cover[]=[];private supplementalCovers:Cover[]=[];private coverTask:Record<string,unknown>|null=null;
+ private primaryDescriptions:Description[]=[];private supplementalDescriptions:Description[]=[];
  private taskPauses:Record<string,{problem:string;nextAttemptAt:number|null}>={};
  constructor(private db:Db,private ownerId:string,private downloads:DownloadManager|undefined,covers:Cover[]=[],private mediaRoot?:string,private layout:FileLayout[]=[]){
   assertLabDatabase(db);
@@ -27,7 +30,8 @@ export class CatalogService {
  }
  private async refresh(){
   if(!this.mediaRoot||Date.now()-this.lastRefresh<3000)return;this.lastRefresh=Date.now();
-  for(const name of ['manifest.json','supplemental-manifest.json','cover-task.json','metadata.json','queue.json','scan.json','recovery.json','automatic-titles.json'])try{
+  if(process.env.PROVIDER_SETTINGS_ROOT)this.downloads?.setSourceLinks(await readRomLinks(process.env.PROVIDER_SETTINGS_ROOT));
+  for(const name of ['manifest.json','supplemental-manifest.json','cover-task.json','metadata.json','metadata-extra.json','queue.json','scan.json','recovery.json','automatic-titles.json'])try{
    const path=resolve(this.mediaRoot,name),info=await stat(path),stamp=info.mtimeMs+':'+info.size;
    if(info.size>16*1024*1024||this.stamps.get(name)===stamp)continue;
    const data=JSON.parse(await readFile(path,'utf8'));
@@ -62,8 +66,10 @@ export class CatalogService {
     if(name==='manifest.json')this.primaryCovers=data.items;else this.supplementalCovers=data.items;
     const all=[...this.primaryCovers,...this.supplementalCovers];this.covers=new Map(all.map((c:Cover)=>[c.artifactId,c]));this.aliases=new Map(all.map((c:Cover)=>[c.alias,c]));
    }else{
-    if(data.items.some((d:Description)=>{try{const u=new URL(d.sourceUrl);return !isId(d.artifactId)||typeof d.description!=='string'||d.description.length>8000||!['es','en'].includes(d.language)||!['Wikipedia','Wikidata'].includes(d.provider)||u.protocol!=='https:'||!['es.wikipedia.org','en.wikipedia.org','www.wikidata.org'].includes(u.hostname);}catch{return true;}}))continue;
-    this.descriptions=new Map(data.items.map((d:Description)=>[d.artifactId,d]));
+    if(data.items.some((d:Description)=>{try{const u=new URL(d.sourceUrl);return !isId(d.artifactId)||typeof d.description!=='string'||d.description.length>8000||!['es','en'].includes(d.language)||!['Wikipedia','Wikidata','GameTDB'].includes(d.provider)||u.protocol!=='https:'||!['es.wikipedia.org','en.wikipedia.org','www.wikidata.org','www.gametdb.com'].includes(u.hostname)||(d.provider==='GameTDB'&&(u.hostname!=='www.gametdb.com'||!/^\/Wii\/[A-Z0-9]{6}$/.test(u.pathname)));}catch{return true;}}))continue;
+    if(name==='metadata-extra.json')this.supplementalDescriptions=data.items;else this.primaryDescriptions=data.items;
+    this.descriptions=new Map([...this.supplementalDescriptions,...this.primaryDescriptions].map((d:Description)=>[d.artifactId,d]));
+    if(name==='metadata-extra.json'){this.stamps.set(name,stamp);this.summaryCache=undefined;continue;}
     this.metadataPhase=['idle','covers','descriptions','batch-complete','paused'].includes(data.progress?.phase)?data.progress.phase:'idle';this.metadataUpdatedAt=typeof data.progress?.updatedAt==='string'?data.progress.updatedAt:null;
     this.metadataProblem=['storage_budget','provider_rate_limit','provider_unavailable','provider_response_limit','worker_error','image_rejected','source_checksum_mismatch'].includes(data.progress?.problem)?data.progress.problem:null;
     this.taskPauses={};for(const name of ['covers','descriptions']){const pause=data.taskPauses?.[name];if(pause&&['provider_rate_limit','provider_unavailable','provider_response_limit'].includes(pause.problem))this.taskPauses[name]={problem:pause.problem,nextAttemptAt:Number.isSafeInteger(pause.nextAttemptAt)?pause.nextAttemptAt:null};}
@@ -79,7 +85,7 @@ export class CatalogService {
    {$lookup:{from:'platforms',localField:'r.platformId',foreignField:'_id',as:'p'}},{$unwind:'$p'},{$match:{'p.ownerId':this.ownerId,'p.enabled':true}},
   ];
  }
- private async readyIds(){return (await this.db.collection('transferJobs').distinct('artifactId',{ownerId:this.ownerId,state:'ready'})) as string[];}
+ private async readyIds(){const rows=await this.db.collection('transferJobs').find({ownerId:this.ownerId,state:'ready'}).toArray();const ids:string[]=[];for(const r of rows)if(!this.downloads||await this.downloads.localCopyExists(String(r._id),Number(r.totalBytes)))ids.push(String(r.artifactId));return ids;}
  private async sourceIds(){
   return this.downloads?.sourceArtifactIds()??[];
  }
@@ -88,8 +94,10 @@ export class CatalogService {
   let ids:string[]|undefined;
   if(query.status==='available')ids=await this.sourceIds();
   if(query.status==='downloaded')ids=await this.readyIds();
+  if(['missing','offline'].includes(query.status??''))ids=this.downloads?.sourceStateArtifactIds(query.status!)??[];
   const platform=query.platformGroup==='sega16'?await this.segaIds():query.platformId;
   const pipeline=this.pipeline(platform,query.q,ids);
+  if(query.status==='unknown')pipeline.push({$match:{_id:{$nin:this.downloads?.sourceObservedArtifactIds()??[]}}});
   const hasDescription={$or:[{'g.description':{$type:'string',$ne:''}},{_id:{$in:[...this.descriptions.keys()]}}]};
   if(query.metadata==='covered')pipeline.push({$match:{_id:{$in:[...this.covers.keys()]}}});
   if(query.metadata==='missing-cover')pipeline.push({$match:{_id:{$nin:[...this.covers.keys()]}}});
@@ -101,7 +109,7 @@ export class CatalogService {
   const items=await this.decorate(result.items);return {items,total:result.total[0]?.count??0,page:query.page,limit:query.limit};
  }
  private async decorate(rows:Document[]){
-  const ready=await this.db.collection('transferJobs').find({ownerId:this.ownerId,state:'ready',artifactId:{$in:rows.map(r=>r._id)}}).sort({updatedAt:-1}).toArray();const jobs=new Map();for(const j of ready)if(!jobs.has(j.artifactId))jobs.set(j.artifactId,j);
+  const ready=await this.db.collection('transferJobs').find({ownerId:this.ownerId,state:'ready',artifactId:{$in:rows.map(r=>r._id)}}).sort({updatedAt:-1}).toArray();const jobs=new Map();for(const j of ready)if(!jobs.has(j.artifactId)&&(!this.downloads||await this.downloads.localCopyExists(String(j._id),Number(j.totalBytes))))jobs.set(j.artifactId,j);
   return rows.map(row=>{
    const cover=this.covers.get(row._id),description=this.descriptions.get(row._id),job=jobs.get(row._id),availability=this.downloads?.availability(row._id,row.byteSize)??{available:false,reason:'source_unavailable',sources:[],preferredSource:null,maxFileBytes:0};
    return {id:row._id,gameId:row.g._id,title:row.g.title,originalTitle:row.g.originalTitle??null,filename:row.label,description:row.g.description??description?.description??null,descriptionSource:row.g.description?null:description?{url:description.sourceUrl,provider:description.provider,language:description.language,license:description.license,revision:description.revision,entityId:description.entityId,retrievedAt:description.retrievedAt,matchEvidence:description.matchEvidence}:null,genres:row.g.genres??[],publisher:row.r.publisher??null,developer:row.r.developer??null,releaseDate:row.r.releaseDate??null,edition:row.r.edition,regions:row.v.regions??[],revision:row.v.revision??null,platform:{id:row.p._id,name:row.p.name},format:row.format,byteSize:row.byteSize,languages:row.v.languages??[],filenameLanguages:filenameLanguages(row.label),languageEvidence:row.v.languageEvidence,variantKind:row.v.kind,availability,state:job?'downloaded':availability.available?'available':'cataloged',download:job?{id:job._id,sha256:job.sha256,verifiedAt:job.updatedAt}:null,cover:cover?{url:'/api/v1/catalog/covers/'+cover.alias,provider:cover.provider,attribution:cover.attribution}:null};
@@ -128,6 +136,7 @@ export class CatalogService {
   if(query.platformId)groups=groups.filter(g=>g.members.some(r=>r.p._id===query.platformId));
   if(query.platformGroup==='sega16')groups=groups.filter(g=>g.members.some(r=>isSega16(r.p.name)));
   if(query.q){const text=query.q.toLocaleLowerCase();groups=groups.filter(g=>g.title.toLocaleLowerCase().includes(text)||g.members.some(r=>r.label.toLocaleLowerCase().includes(text)));}
+  if(['missing','offline','unknown'].includes(query.status??''))groups=groups.filter(g=>g.members.some(r=>(this.downloads?.sourceObservation(String(r._id))?.state??'unknown')===query.status));
   const covered=(g:typeof groups[number])=>g.members.some(r=>this.covers.has(r._id))||!!(g.edit?.coverArtifactId&&this.covers.has(g.edit.coverArtifactId));
   const described=(g:typeof groups[number])=>!!g.edit?.description||g.members.some(r=>r.g.description||this.descriptions.has(r._id));
   groups=groups.filter(g=>(query.status!=='available'||g.members.some(r=>available.has(r._id)))&&(query.status!=='downloaded'||g.members.some(r=>ready.has(r._id)))&&(query.metadata!=='covered'||covered(g))&&(query.metadata!=='missing-cover'||!covered(g))&&(query.metadata!=='described'||described(g))&&(query.metadata!=='missing-description'||!described(g)));
@@ -188,10 +197,11 @@ export class CatalogService {
   platforms.sort((a,b)=>a.name.localeCompare(b.name));
   const value={total,available,downloaded,covered,described:platforms.reduce((n,p)=>n+p.described,0),discovery:this.discovery,metadataProgress:{phase:this.metadataPhase,problem:this.metadataProblem,updatedAt:this.metadataUpdatedAt,queue:this.queueState,taskPauses:this.taskPauses,recovery:this.recovery,titles:this.titleProgress,covers:this.coverTask},platforms};this.summaryCache={expires:Date.now()+5000,value};return value;
  }
- async cover(alias:string){
+ async cover(alias:string,variant?:'thumbnail'|'detail'){
   await this.refresh();
   const cover=this.aliases.get(alias);if(!cover||!this.mediaRoot)return null;
   const visible=await this.db.collection('artifacts').aggregate([...this.pipeline(undefined,undefined,[cover.artifactId]),{$limit:1},{$project:{_id:1}}],{maxTimeMS:3000}).next();if(!visible)return null;
-  const file=resolve(this.mediaRoot,alias+'.png');try{const info=await lstat(file);if(!info.isFile()||info.isSymbolicLink()||info.size!==cover.byteSize)return null;const bytes=await readFile(file);if(!bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))||createHash('sha256').update(bytes).digest('hex')!==cover.sha256)return null;return {bytes,etag:cover.sha256};}catch{return null;}
+  if(variant){const optimized=await coverVariant(this.mediaRoot,cover.sha256,variant);if(optimized)return {...optimized,mime:'image/webp'};}
+  const file=resolve(this.mediaRoot,alias+'.png');try{const info=await lstat(file);if(!info.isFile()||info.isSymbolicLink()||info.size!==cover.byteSize)return null;const bytes=await readFile(file);if(!bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))||createHash('sha256').update(bytes).digest('hex')!==cover.sha256)return null;return {bytes,etag:cover.sha256,mime:'image/png'};}catch{return null;}
  }
 }

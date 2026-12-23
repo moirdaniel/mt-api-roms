@@ -8,9 +8,10 @@ import {cleanTitle,platformKey} from './lib/enrichment.mjs';
 import {createRequester} from './lib/provider-request.mjs';
 import {missingCovers} from './lib/missing-covers.mjs';
 import {missingGameTdbCovers} from './lib/gametdb-covers.mjs';
-import {descriptionTitle,descriptionFocus} from './lib/description-title.mjs';
+import {descriptionTitle,legacyDescriptionTitle,descriptionFocus} from './lib/description-title.mjs';
 import {createDescriber,descriptionPlatformNames} from './lib/descriptions.mjs';
 import {reviewedMetadataKey} from './lib/reviewed-metadata.mjs';
+import {loadDescriptionSettings,platformDescriptionSettings} from './lib/description-settings.mjs';
 
 const root='.local/catalog-media',owner='00000000-0000-4000-8000-000000000001',lockFile='.local/catalog-enrichment.lock';
 const limitArg=process.argv.find(a=>a.startsWith('--description-limit='));
@@ -35,11 +36,16 @@ try{const extra=JSON.parse(await readFile(root+'/supplemental-manifest.json','ut
 let metadata;try{metadata=JSON.parse(await readFile(root+'/metadata.json','utf8'));}catch(e){if(e.code!=='ENOENT')throw e;metadata={version:1,items:[],checks:{}};}
 const covers=new Set(manifest.items.map(x=>x.alias)),descriptions=new Map(metadata.items.map(x=>[x.artifactId,x]));
 metadata.taskPauses??={};
+if(metadata.portableDescriptionMatcherVersion!=='portable-tags-v1'){
+ for(const c of candidates.values()){const key=platformKey(c.platformCandidate);if(metadata.checks[c.artifactId]==='no-unique-match'&&!descriptions.has(c.artifactId)&&descriptionTitle(c.filename,c.format,key)&&descriptionTitle(c.filename,c.format,key)!==legacyDescriptionTitle(c.filename,c.format,key))delete metadata.checks[c.artifactId];}
+ metadata.portableDescriptionMatcherVersion='portable-tags-v1';
+}
 if(metadata.matcherVersion!=='platform-mul-v2'){for(const [id,status]of Object.entries(metadata.checks))if(status==='no-unique-match')delete metadata.checks[id];metadata.matcherVersion='platform-mul-v2';}
 if(metadata.descriptionMatcherVersion!=='nintendo-base-v1'){
  for(const c of candidates.values())if(metadata.checks[c.artifactId]==='no-unique-match'&&(descriptionFocus.has(platformKey(c.platformCandidate))||cleanTitle(c.filename)!==cleanTitle(c.filename,c.format)))delete metadata.checks[c.artifactId];
  metadata.descriptionMatcherVersion='nintendo-base-v1';
 }
+let descriptionSettings={revision:0,platforms:{}};
 let phase='covers',changed=0,checked=0,newCoverChecks=0,problem=null,nextAttemptAt=null,used=manifest.items.reduce((n,i)=>n+i.byteSize,0),lastSave=0;
 const before=sha(JSON.stringify(manifest.items)),budget=Number(process.env.APIROMS_COVER_BUDGET_BYTES??192*1024*1024),reserve=Number(process.env.APIROMS_RESERVE_BYTES??256*1024*1024);
 if(!Number.isSafeInteger(budget)||budget<64*1024*1024||budget>2*1024*1024*1024||!Number.isSafeInteger(reserve)||reserve<256*1024*1024)throw Error('Invalid storage budget');
@@ -47,13 +53,15 @@ async function atomic(file,value){await writeFile(file+'.next',JSON.stringify(va
 async function publish(force=false){if(!force&&Date.now()-lastSave<3000)return;lastSave=Date.now();
  const platforms=new Map();for(const c of candidates.values()){let p=platforms.get(c.platformCandidate);if(!p){p={name:c.platformCandidate,total:0,covers:0,descriptions:0,descriptionChecked:0};platforms.set(c.platformCandidate,p);}p.total++;if(covers.has(c.legacyId))p.covers++;if(descriptions.has(c.artifactId))p.descriptions++;if(metadata.checks[c.artifactId])p.descriptionChecked++;}
  metadata.items=[...descriptions.values()];metadata.progress={phase,updatedAt:new Date().toISOString(),newCovers:changed,newCoverChecks,descriptionQueries:checked,problem,nextAttemptAt,platforms:[...platforms.values()]};
+ if(descriptionLimit>0)metadata.descriptionSettingsRevision=descriptionSettings.revision??0;
  await atomic(root+'/manifest.json',manifest);await atomic(root+'/metadata.json',metadata);
  if(reviewedOnly)await atomic('.local/reviews/new-consoles-2026-12-09/metadata-progress.json',{at:new Date().toISOString(),scope:'new-consoles-2026-12-09',phase,problem,nextAttemptAt,platforms:metadata.progress.platforms.filter(p=>reviewedPlan.rows.some(r=>r.name===p.name)),taskPauses:metadata.taskPauses});
  console.log(JSON.stringify({phase,covers:covers.size,descriptions:descriptions.size,newCovers:changed,queries:checked,problem}));
 }
 const request=createRequester({root:'.local/provider-cache',interval:7000});
-const describe=createDescriber(request);
+const describers=new Map(),descriptionCounts=new Map();
 try{
+ descriptionSettings=await loadDescriptionSettings();
  await publish(true);
  const ssh=['-o','BatchMode=yes','-o','ConnectTimeout=10','dmoir@100.84.14.87'],base='/home/dmoir/aurora-artwork-worker/output/real-catalog';
  const localSource=process.env.APIROMS_ARTWORK_LOCAL_ROOT;
@@ -88,10 +96,12 @@ try{
  phase=descriptionLimit>0?'descriptions':'covers';await publish(true);
  const popular=c=>/super mario 64|sonic the hedgehog|luigi|zelda|metroid|donkey kong|resident evil/i.test(c.filename)?1:0;
  const ordered=[...candidates.values()].filter(inScope).sort((a,b)=>Number(recentIds.has(b.artifactId))-Number(recentIds.has(a.artifactId))||popular(b)-popular(a)||Number(covers.has(b.legacyId))-Number(covers.has(a.legacyId))||a.filename.localeCompare(b.filename));
- const queues=new Map();for(const c of ordered){const key=platformKey(c.platformCandidate)??reviewedMetadataKey(c.platformCandidate),title=descriptionTitle(c.filename,c.format,key);if(!key||!descriptionPlatformNames[key]||!title||selectedPlatforms&&!selectedPlatforms.has(key)||metadata.checks[c.artifactId]||descriptions.has(c.artifactId))continue;if(!queues.has(key))queues.set(key,[]);queues.get(key).push({c,title});}
+ const queues=new Map();for(const c of ordered){const config=platformDescriptionSettings(descriptionSettings,c.platformCandidate);if(!config.enabled||!config.providers.wikidata)continue;const key=platformKey(c.platformCandidate)??reviewedMetadataKey(c.platformCandidate),title=descriptionTitle(c.filename,c.format,key);if(!key||!descriptionPlatformNames[key]||!title||selectedPlatforms&&!selectedPlatforms.has(key)||metadata.checks[c.artifactId]||descriptions.has(c.artifactId))continue;if(!queues.has(key))queues.set(key,[]);queues.get(key).push({c,title});}
  const queueOrder=[...queues].sort(([a],[b])=>Number(descriptionFocus.has(b))-Number(descriptionFocus.has(a)));
  let remaining=true;while(checked<descriptionLimit&&remaining){remaining=false;for(const [key,queue]of queueOrder){if(!queue.length||checked>=descriptionLimit)continue;remaining=true;const {c,title}=queue.shift();
-   const value=await describe(title,key);
+   const config=platformDescriptionSettings(descriptionSettings,c.platformCandidate),count=descriptionCounts.get(c.platformCandidate)??0;if(count>=config.maxPerBatch)continue;
+   if(!describers.has(c.platformCandidate))describers.set(c.platformCandidate,createDescriber(createRequester({root:'.local/provider-cache',interval:config.intervalSeconds*1000}),config.providers));
+   const value=await describers.get(c.platformCandidate)(title,key);descriptionCounts.set(c.platformCandidate,count+1);
    if(value&&Buffer.byteLength(JSON.stringify([...descriptions.values(),{artifactId:c.artifactId,...value}]))>12*1024*1024){problem='storage_budget';phase='paused';await publish(true);process.exitCode=1;remaining=false;break;}
    metadata.checks[c.artifactId]=value?'matched':'no-unique-match';checked++;if(value)descriptions.set(c.artifactId,{artifactId:c.artifactId,...value});await publish();
   }}

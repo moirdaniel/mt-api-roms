@@ -1,7 +1,7 @@
 [Unit]
-Description=Review apiRoms covers every 12 hours
+Description=Resume bounded apiRoms cover queue with persistent backoff
 [Timer]
-OnCalendar=*-*-* 00,12:15:00
+OnCalendar=*-*-* *:00/15:00
 Persistent=true
 RandomizedDelaySec=300
 Unit=apiroms-covers.service
